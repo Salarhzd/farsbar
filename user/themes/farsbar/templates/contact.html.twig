@@ -1,10 +1,57 @@
 {% extends 'partials/base.html.twig' %}
+{% block head %}
+    {% do assets.addCss('theme://css/contact.css') %}
+    {% set ld = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'ContactPage', 'name': page.title, 'url': page.url(true, true), 'inLanguage': 'fa-IR'},
+        {'@type': 'LocalBusiness', '@id': 'https://farsbar24.ir', 'name': 'فارس‌بار ۲۴', 'hasMap': page.header.map.link, 'openingHoursSpecification': {'@type': 'OpeningHoursSpecification', 'dayOfWeek': ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'], 'opens': '08:00', 'closes': '20:00'}}
+    ]} %}
+    <script type="application/ld+json">{{ ld|json_encode(256)|raw }}</script>
+{% endblock %}
 {% block content %}
+    {% set h = page.header %}
     <section class="page-hero">
-        <div class="container"><h1>{{ page.title }}</h1></div>
+        <div class="container">
+            <h1>{{ h.hero.title }}</h1>
+            <p>{{ h.hero.text }}</p>
+        </div>
     </section>
-    <div class="container section">
-        <div class="prose">{{ page.content|raw }}</div>
-        {% include 'partials/cta.html.twig' %}
+    <nav class="breadcrumb" aria-label="breadcrumb">
+        <div class="container"><ul><li><a href="/">خانه</a></li><li>{{ page.title }}</li></ul></div>
+    </nav>
+
+    <div class="container contact-wrap">
+        <div class="grid-auto contact-cards">
+            {% for c in h.cards %}
+            <article class="card contact-card">
+                <span class="contact-icon">{{ c.icon }}</span>
+                <h2 class="contact-title">{{ c.title }}</h2>
+                <p class="text-muted">{{ c.text }}</p>
+                <a class="contact-link" href="{{ c.url }}" {% if c.url starts with 'http' %}target="_blank" rel="noopener"{% endif %} {% if c.ltr %}dir="ltr"{% endif %}>{{ c.label }}</a>
+            </article>
+            {% endfor %}
+        </div>
+
+        <section class="map-card">
+            <div class="map-head">
+                <h2>🗺️ {{ h.map.title }}</h2>
+                <p>{{ h.map.subtitle }}</p>
+            </div>
+            <div class="map-frame">
+                <iframe src="{{ h.map.embed }}" title="{{ h.map.title }}" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+            <div class="map-foot">
+                <div><strong>📍 آدرس دقیق:</strong> {{ h.map.address }}</div>
+                <a class="btn btn-primary" href="{{ h.map.link }}" target="_blank" rel="noopener">مسیریابی در Google Maps 🧭</a>
+            </div>
+        </section>
+
+        <section class="hours-card">
+            <h2>⏰ ساعات کاری</h2>
+            <div class="hours-grid">
+                {% for r in h.hours %}
+                <div class="hour-item"><strong>{{ r.day }}</strong><span>{{ r.time }}</span></div>
+                {% endfor %}
+            </div>
+        </section>
     </div>
 {% endblock %}
