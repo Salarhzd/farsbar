@@ -1,0 +1,9 @@
+home:
+  alias: '/home'
+pages:
+  theme: farsbar
+  markdown:
+    extra: true
+timezone: Asia/Tehran
+twig:
+  debug: false

@@ -1,0 +1,32 @@
+# Grav core is installed on the server and is not tracked here
+/assets/
+/backup/
+/bin/
+/cache/
+/images/
+/logs/
+/system/
+/tmp/
+/vendor/
+/webserver-configs/
+/.dependencies
+/composer.json
+/composer.lock
+/CHANGELOG.md
+/LICENSE.txt
+
+# Grav user folder: track only our own content, theme and config
+/user/accounts/
+/user/data/
+/user/plugins/
+/user/themes/*
+!/user/themes/farsbar/
+/user/config/security.yaml
+/user/config/plugins/email.yaml
+
+# Misc
+.DS_Store
+Thumbs.db
+*.log
+*.bak
+.env

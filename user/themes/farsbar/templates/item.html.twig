@@ -1,0 +1,45 @@
+{% extends 'partials/base.html.twig' %}
+{% block head %}
+    {% set entities = [] %}
+    {% for f in page.header.faq %}
+        {% set entities = entities|merge([{'@type': 'Question', 'name': f.q, 'acceptedAnswer': {'@type': 'Answer', 'text': f.a}}]) %}
+    {% endfor %}
+    {% set graph = [
+        {'@type': 'Article', 'headline': page.title, 'description': page.header.description, 'datePublished': page.header.date_iso, 'dateModified': page.header.modified_iso ?: page.header.date_iso, 'inLanguage': 'fa-IR', 'mainEntityOfPage': page.url(true, true), 'author': {'@type': 'Organization', 'name': 'فارس‌بار ۲۴'}, 'publisher': {'@type': 'Organization', 'name': 'فارس‌بار ۲۴'}},
+        {'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'خانه', 'item': base_url_absolute ~ '/'},
+            {'@type': 'ListItem', 'position': 2, 'name': 'بلاگ', 'item': base_url_absolute ~ '/blog'},
+            {'@type': 'ListItem', 'position': 3, 'name': page.title, 'item': page.url(true, true)}
+        ]}
+    ] %}
+    {% if entities|length %}{% set graph = graph|merge([{'@type': 'FAQPage', 'mainEntity': entities}]) %}{% endif %}
+    <script type="application/ld+json">{{ {'@context': 'https://schema.org', '@graph': graph}|json_encode(256)|raw }}</script>
+{% endblock %}
+{% block content %}
+    <nav class="breadcrumb" aria-label="breadcrumb">
+        <div class="container"><ul><li><a href="/">خانه</a></li><li><a href="/blog">بلاگ</a></li><li>{{ page.title }}</li></ul></div>
+    </nav>
+    <article class="article">
+        <div class="article-header">
+            {% if page.taxonomy.category %}<span class="badge">{{ page.taxonomy.category|first }}</span>{% endif %}
+            <h1>{{ page.title }}</h1>
+            <div class="article-meta">
+                <span>📅 {{ page.header.date_fa }}</span>
+                <span>👤 تیم فارس‌بار ۲۴</span>
+            </div>
+        </div>
+        <div class="prose">{{ page.content|raw }}</div>
+        {% if page.header.faq %}
+        <section class="faq" id="faq">
+            <h2>سوالات متداول</h2>
+            {% for f in page.header.faq %}
+            <details>
+                <summary>{{ f.q }}</summary>
+                <p>{{ f.a }}</p>
+            </details>
+            {% endfor %}
+        </section>
+        {% endif %}
+        {% include 'partials/cta.html.twig' %}
+    </article>
+{% endblock %}

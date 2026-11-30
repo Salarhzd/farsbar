@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fa-IR" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% set seo_title = page.header.seo_title ?: (page.title ~ ' | ' ~ site.title) %}
+    {% set seo_desc = page.header.description ?: site.metadata.description %}
+    <title>{{ seo_title }}</title>
+    <meta name="description" content="{{ seo_desc }}">
+    <meta name="author" content="{{ site.title }}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="{{ page.url(true, true) }}">
+    <meta property="og:type" content="{{ page.header.og_type ?: 'website' }}">
+    <meta property="og:title" content="{{ seo_title }}">
+    <meta property="og:description" content="{{ seo_desc }}">
+    <meta property="og:url" content="{{ page.url(true, true) }}">
+    <meta property="og:locale" content="fa_IR">
+    <meta property="og:site_name" content="{{ site.title }}">
+    {% if page.header.og_image %}<meta property="og:image" content="{{ page.header.og_image }}">{% endif %}
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚛</text></svg>">
+    {% do assets.addCss('theme://css/styles.css') %}
+    {{ assets.css()|raw }}
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main-content">پرش به محتوا</a>
+    {% include 'partials/header.html.twig' %}
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    {% include 'partials/footer.html.twig' %}
+    {{ assets.js()|raw }}
+</body>
+</html>

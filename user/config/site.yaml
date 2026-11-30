@@ -1,0 +1,10 @@
+title: 'فارس‌بار ۲۴'
+default_lang: fa
+author:
+  name: 'فارس‌بار ۲۴'
+  email: info@farsbar24.ir
+taxonomies: [category, tag]
+metadata:
+  description: 'باربری شیراز و صدور بارنامه دولتی در پایانه اکبرآباد، تامین بار برگشتی و حمل بار به سراسر کشور'
+blog:
+  route: '/blog'
