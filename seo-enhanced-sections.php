@@ -22,7 +22,7 @@
                     <li>نرخ: 42-48 میلیون تومان</li>
                     <li>بار برگشتی: موجود</li>
                 </ul>
-                <a href="tel:09917522023" class="city-cta">استعلام نرخ</a>
+                <a href="https://t.me/farsbar24" target="_blank" rel="noopener" class="city-cta">استعلام نرخ</a>
             </div>
 
             <div class="city-card">
@@ -35,7 +35,7 @@
                     <li>نرخ: 52-60 میلیون تومان</li>
                     <li>یخچالی: دارد</li>
                 </ul>
-                <a href="tel:09917522023" class="city-cta">استعلام نرخ</a>
+                <a href="https://t.me/farsbar24" target="_blank" rel="noopener" class="city-cta">استعلام نرخ</a>
             </div>
 
             <div class="city-card">
@@ -48,7 +48,7 @@
                     <li>نرخ: 25-30 میلیون تومان</li>
                     <li>تحویل: سریع</li>
                 </ul>
-                <a href="tel:09917522023" class="city-cta">استعلام نرخ</a>
+                <a href="https://t.me/farsbar24" target="_blank" rel="noopener" class="city-cta">استعلام نرخ</a>
             </div>
 
             <div class="city-card">
@@ -61,7 +61,7 @@
                     <li>نرخ: توافقی</li>
                     <li>ترانزیت: دارد</li>
                 </ul>
-                <a href="tel:09917522023" class="city-cta">استعلام نرخ</a>
+                <a href="https://t.me/farsbar24" target="_blank" rel="noopener" class="city-cta">استعلام نرخ</a>
             </div>
 
             <div class="city-card">
@@ -74,7 +74,7 @@
                     <li>نرخ: 22-28 میلیون تومان</li>
                     <li>پتروشیمی: تخصصی</li>
                 </ul>
-                <a href="tel:09917522023" class="city-cta">استعلام نرخ</a>
+                <a href="https://t.me/farsbar24" target="_blank" rel="noopener" class="city-cta">استعلام نرخ</a>
             </div>
 
             <div class="city-card">
@@ -87,7 +87,7 @@
                     <li>نرخ: 58-65 میلیون تومان</li>
                     <li>بار برگشتی: عالی</li>
                 </ul>
-                <a href="tel:09917522023" class="city-cta">استعلام نرخ</a>
+                <a href="https://t.me/farsbar24" target="_blank" rel="noopener" class="city-cta">استعلام نرخ</a>
             </div>
         </div>
 
@@ -134,7 +134,7 @@
                 <div class="advantage-number">02</div>
                 <div class="advantage-icon">🔄</div>
                 <h4>تامین تضمینی بار برگشتی</h4>
-                <p>با شبکه گسترده صاحبان بار در سراسر ایران، بار برگشتی شما را تضمین می‌کنیم. از تهران، مشهد، اصفهان و دیگر شهرها به شیراز، روزانه ده‌ها بار در دسترس است.</p>
+                <p>با شبکه گسترده صاحبان بار در سراسر ایران، بار برگشتی شما را تضمین می‌کنیم. از تهران، مشهد، اصفهان و دیگر شهرها به شیراز، روزانه دهها بار در دسترس است.</p>
             </div>
 
             <div class="advantage-card">
@@ -229,7 +229,7 @@
                 <div class="step-number">1</div>
                 <div class="step-content">
                     <h4>تماس و ثبت اطلاعات</h4>
-                    <p>با شماره <strong>0991-752-2023</strong> تماس بگیرید. اطلاعات بار (نوع، وزن، مبدا، مقصد) را به ما بدهید. کارشناسان ما نرخ دقیق را اعلام می‌کنند.</p>
+                    <p>در تلگرام به <strong>@farsbar24</strong> پیام دهید. اطلاعات بار (نوع، وزن، مبدا، مقصد) را به ما بدهید. کارشناسان ما نرخ دقیق را اعلام می‌کنند.</p>
                 </div>
             </div>
 
