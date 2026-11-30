@@ -39,7 +39,7 @@ RewriteRule ^blog/payane-akbarabad-shiraz\.php$ /blog/payane-akbarabad-shiraz [R
 RewriteRule ^payane-akbarabad-shiraz\.php$ /blog/payane-akbarabad-shiraz [R=301,L]
 
 ## Bridge: keep the old ranking URL alive until the article is migrated to Grav
-RewriteRule ^blog/naghse-madarak-barnameh/?$ blog/madarak-barnameh.html [L]
+RewriteRule ^blog/naghse-madarak-barnameh/?$ legacy-madarak-barnameh.html [L]
 
 ## Block hidden/system files and folders
 RewriteRule ^(\.git|cache|bin|logs|backup|webserver-configs|tests)/(.*) error [F]

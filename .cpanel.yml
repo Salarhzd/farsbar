@@ -1,0 +1,12 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/h452176/public_html/
+    - /bin/cp -R user $DEPLOYPATH
+    - /bin/cp .htaccess $DEPLOYPATH
+    - /bin/cp sitemap.xml $DEPLOYPATH
+    - /bin/cp robots.txt $DEPLOYPATH
+    - /bin/cp manifest.json $DEPLOYPATH
+    - /bin/cp icon-192.png $DEPLOYPATH
+    - /bin/cp icon-512.png $DEPLOYPATH
+    - /bin/cp blog/madarak-barnameh.html $DEPLOYPATH/legacy-madarak-barnameh.html
