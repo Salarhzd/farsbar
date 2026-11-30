@@ -1,0 +1,113 @@
+{% extends 'partials/base.html.twig' %}
+{% block head %}
+    {% do assets.addCss('theme://css/home.css') %}
+{% endblock %}
+{% block content %}
+    {% set h = page.header %}
+    {% if h.status_text %}
+    <div class="status-bar"><div class="container"><span class="pulse-dot"></span> <strong>وضعیت پایانه اکبرآباد:</strong> <span>{{ h.status_text }}</span></div></div>
+    {% endif %}
+
+    <section class="hero">
+        <div class="container">
+            <h1>{{ h.hero.title }}</h1>
+            <h2>{{ h.hero.subtitle }}</h2>
+            <p class="hero-text">{{ h.hero.text }}</p>
+            <div class="hero-badges">{% for b in h.hero.badges %}<span class="hero-badge">{{ b }}</span>{% endfor %}</div>
+            <div class="hero-cta">
+                <a class="btn btn-primary" href="https://t.me/farsbar24" target="_blank" rel="noopener">💬 {{ h.hero.cta_text }}</a>
+                <a class="btn btn-ghost" href="#services">📋 خدمات ما</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="trust">
+        <div class="container trust-grid">
+            {% for t in h.trust %}<div class="trust-item"><span class="trust-number">{{ t.n }}</span><span class="text-muted">{{ t.l }}</span></div>{% endfor %}
+        </div>
+    </section>
+
+    <section id="services" class="section">
+        <div class="container">
+            <div class="section-title"><h2>خدمات باربری شیراز فارس‌بار ۲۴</h2><p class="text-muted">از صدور بارنامه تا حمل بار به سراسر کشور</p></div>
+            <div class="grid-auto">
+                {% for s in h.services %}
+                <article class="card">
+                    <span class="card-icon">{{ s.icon }}</span>
+                    <h3 class="card-title">{{ s.title }}</h3>
+                    <p class="text-muted">{{ s.text }}</p>
+                    <ul class="check-list">{% for f in s.features %}<li>{{ f }}</li>{% endfor %}</ul>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-white">
+        <div class="container prose-box">
+            {% for s in h.seo_sections %}
+            <h2 class="seo-h">{{ s.h }}</h2>
+            <p>{{ s.p }}</p>
+            {% endfor %}
+            <p class="note-box">💬 برای صدور بارنامه، استعلام نرخ و تامین بار برگشتی در تلگرام به <a href="https://t.me/farsbar24" target="_blank" rel="noopener"><strong>@farsbar24</strong></a> پیام بدهید.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-title"><h2>باربری از شیراز به شهرهای ایران</h2></div>
+            <div class="grid-auto">
+                {% for c in h.cities %}
+                <article class="card">
+                    <span class="card-icon">{{ c.icon }}</span>
+                    <h3 class="card-title">باربری شیراز به {{ c.name }}</h3>
+                    <ul class="check-list arrow">
+                        <li>مسافت: {{ c.km }} کیلومتر</li>
+                        <li>زمان: {{ c.time }}</li>
+                        <li>نرخ: {{ c.price }}</li>
+                        <li>{{ c.extra }}</li>
+                    </ul>
+                    <a class="btn btn-primary" href="https://t.me/farsbar24" target="_blank" rel="noopener">استعلام نرخ</a>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section id="price" class="section section-white">
+        <div class="container">
+            <div class="section-title"><h2>نرخ تقریبی باربری از شیراز (1404)</h2><p class="text-muted">بر اساس تعرفه مصوب سازمان راهداری</p></div>
+            <div class="table-wrap">
+                <table class="price-table">
+                    <thead><tr><th>مقصد</th><th>نوع ماشین</th><th>نرخ تقریبی (تومان)</th><th>زمان تحویل</th></tr></thead>
+                    <tbody>
+                        {% for r in h.prices %}<tr><td>{{ r.dest }}</td><td>{{ r.car }}</td><td dir="ltr" class="price-val">{{ r.price }}</td><td>{{ r.time }}</td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <p class="alert alert-warning">⚠️ <strong>توجه:</strong> نرخ‌های فوق تقریبی است. برای استعلام دقیق در تلگرام به <a href="https://t.me/farsbar24" target="_blank" rel="noopener"><strong>@farsbar24</strong></a> پیام بدهید.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-title"><h2>چرا فارس‌بار ۲۴؟</h2><p class="text-muted">مزایای همکاری با ما</p></div>
+            <div class="grid-auto">
+                {% for a in h.advantages %}
+                <article class="card"><span class="card-icon">{{ a.icon }}</span><h3 class="card-title">{{ a.title }}</h3><p class="text-muted">{{ a.text }}</p></article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-white">
+        <div class="container">
+            <div class="section-title"><h2>راهنمای صدور بارنامه در 5 مرحله</h2></div>
+            <ol class="steps">
+                {% for s in h.steps %}<li><span class="step-n">{{ loop.index }}</span><div><h3 class="card-title">{{ s.t }}</h3><p class="text-muted">{{ s.p }}</p></div></li>{% endfor %}
+            </ol>
+        </div>
+    </section>
+
+    <div class="container">{% include 'partials/cta.html.twig' %}</div>
+{% endblock %}
