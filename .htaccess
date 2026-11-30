@@ -32,11 +32,14 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
 RewriteCond %{THE_REQUEST} \s/index\.php[\s?]
 RewriteRule ^index\.php$ / [R=301,L]
 RewriteRule ^contact\.php$ /contact [R=301,L]
+RewriteRule ^blog/$ /blog [R=301,L]
 RewriteRule ^blog/index\.php$ /blog [R=301,L]
 RewriteRule ^blog/barbari-shiraz-tehran\.php$ /blog/barbari-shiraz-tehran [R=301,L]
+RewriteRule ^blog/payane-akbarabad-shiraz\.php$ /blog/payane-akbarabad-shiraz [R=301,L]
 RewriteRule ^payane-akbarabad-shiraz\.php$ /blog/payane-akbarabad-shiraz [R=301,L]
-# Enable after the madarak-barnameh article is migrated to Grav:
-# RewriteRule ^(blog/)?madar[ae]k-barnameh\.html$ /blog/madarak-barnameh [R=301,L]
+
+## Bridge: keep the old ranking URL alive until the article is migrated to Grav
+RewriteRule ^blog/naghse-madarak-barnameh/?$ blog/madarak-barnameh.html [L]
 
 ## Block hidden/system files and folders
 RewriteRule ^(\.git|cache|bin|logs|backup|webserver-configs|tests)/(.*) error [F]
