@@ -39,7 +39,7 @@ RewriteRule ^blog/payane-akbarabad-shiraz\.php$ /blog/payane-akbarabad-shiraz [R
 RewriteRule ^payane-akbarabad-shiraz\.php$ /blog/payane-akbarabad-shiraz [R=301,L]
 
 ## Block hidden/system files and folders
-RewriteRule ^(\.git|cache|bin|logs|backup|webserver-configs|tests)/(.*) error [F]
+RewriteRule ^(\.git|cache|bin|logs|backup|webserver-configs|tests|tmp)/(.*) error [F]
 RewriteRule ^(system|vendor)/(.*)\.(txt|xml|md|html|htm|shtml|shtm|json|yaml|yml|php|php2|php3|php4|php5|phar|phtml|pl|py|cgi|twig|sh|bat)$ error [F]
 RewriteRule ^(user)/(.*)\.(txt|md|json|yaml|yml|php|php2|php3|php4|php5|phar|phtml|pl|py|cgi|twig|sh|bat)$ error [F]
 RewriteRule ^(\.git|\.htaccess|composer\.json|composer\.lock|nginx\.conf|web\.config|htaccess\.txt) error [F]
