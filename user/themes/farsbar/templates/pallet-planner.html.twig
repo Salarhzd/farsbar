@@ -1,0 +1,90 @@
+{% extends 'partials/base.html.twig' %}
+{% block head %}
+    {% do assets.addCss('theme://css/tools.css') %}
+    {% set ld = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': page.title, 'url': page.url(true, true), 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'All', 'inLanguage': 'fa-IR', 'isAccessibleForFree': true} %}
+    <script type="application/ld+json">{{ ld|json_encode(256)|raw }}</script>
+{% endblock %}
+{% block content %}
+    {% set h = page.header %}
+    <section class="page-hero"><div class="container"><h1>{{ h.hero.title }}</h1><p>{{ h.hero.text }}</p></div></section>
+    <nav class="breadcrumb" aria-label="breadcrumb"><div class="container"><ul><li><a href="/">خانه</a></li><li>{{ page.title }}</li></ul></div></nav>
+
+    <div class="container tool-wrap">
+        <div class="card form-grid">
+            <div class="field"><label for="p-preset">نوع پالت</label>
+                <select id="p-preset">
+                    <option value="120x80">یوروپالت (۱۲۰ × ۸۰ سانتی‌متر)</option>
+                    <option value="120x100">پالت استاندارد صنعتی (۱۲۰ × ۱۰۰ سانتی‌متر)</option>
+                </select>
+            </div>
+            <div class="field"><label for="p-maxh">حداکثر ارتفاع بارگیری (cm)</label><input id="p-maxh" type="number" min="20" max="260" value="160"></div>
+            <div class="field"><label for="b-l">طول کارتن (cm)</label><input id="b-l" type="number" min="5" max="120" value="40"></div>
+            <div class="field"><label for="b-w">عرض کارتن (cm)</label><input id="b-w" type="number" min="5" max="100" value="30"></div>
+            <div class="field"><label for="b-h">ارتفاع کارتن (cm)</label><input id="b-h" type="number" min="5" max="150" value="30"></div>
+            <div class="field"><label for="b-wt">وزن هر کارتن (kg)</label><input id="b-wt" type="number" min="0" step="0.5" value="10"></div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="card stat-box"><span>تعداد در هر لایه</span><strong id="p-layer">0</strong></div>
+            <div class="card stat-box"><span>تعداد لایه‌ها</span><strong id="p-layers">0</strong></div>
+            <div class="card stat-box"><span>کل کارتن روی پالت</span><strong id="p-total">0</strong></div>
+            <div class="card stat-box"><span>بهره‌وری سطح پالت</span><strong id="p-util">0٪</strong></div>
+        </div>
+
+        <div class="card canvas-card">
+            <h3>نمای بالا از چیدمان یک لایه روی پالت</h3>
+            <canvas id="pallet-canvas" width="520" height="360"></canvas>
+            <p id="p-note" class="text-muted"></p>
+        </div>
+    </div>
+
+    <script>
+    (function(){
+      const ids = ['p-preset','p-maxh','b-l','b-w','b-h','b-wt'];
+      const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+      const cv = document.getElementById('pallet-canvas');
+      const ctx = cv.getContext('2d');
+
+      function draw() {
+        const [pL, pW] = els['p-preset'].value.split('x').map(Number);
+        const maxH = +els['p-maxh'].value || 150;
+        const bL = +els['b-l'].value || 1, bW = +els['b-w'].value || 1, bH = +els['b-h'].value || 1;
+        const bWt = +els['b-wt'].value || 0;
+
+        const c1x = Math.floor(pL / bL), c1y = Math.floor(pW / bW), n1 = c1x * c1y;
+        const c2x = Math.floor(pL / bW), c2y = Math.floor(pW / bL), n2 = c2x * c2y;
+        const rot = n2 > n1;
+        const cols = rot ? c2x : c1x, rows = rot ? c2y : c1y;
+        const perLayer = Math.max(n1, n2);
+        const usedL = rot ? bW : bL, usedW = rot ? bL : bW;
+        const layers = Math.floor(maxH / bH);
+        const total = perLayer * layers;
+        const util = Math.round(((perLayer * bL * bW) / (pL * pW)) * 100);
+
+        document.getElementById('p-layer').textContent = perLayer.toLocaleString('fa-IR');
+        document.getElementById('p-layers').textContent = layers.toLocaleString('fa-IR');
+        document.getElementById('p-total').textContent = total.toLocaleString('fa-IR');
+        document.getElementById('p-util').textContent = util + '٪';
+        document.getElementById('p-note').textContent = 'وزن کل محموله روی یک پالت: ' + (total * bWt).toLocaleString('fa-IR') + ' کیلوگرم | چیدمان بهینه: ' + (rot ? 'چرخشی (۹۰ درجه)' : 'مستقیم');
+
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        const pad = 24;
+        const scale = Math.min((cv.width - pad*2)/pL, (cv.height - pad*2)/pW);
+        const ox = (cv.width - pL*scale)/2, oy = (cv.height - pW*scale)/2;
+        ctx.fillStyle = '#fef3c7'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2;
+        ctx.fillRect(ox, oy, pL*scale, pW*scale); ctx.strokeRect(ox, oy, pL*scale, pW*scale);
+
+        ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 1.5;
+        for (let i=0; i<cols; i++) {
+          for (let j=0; j<rows; j++) {
+            const x = ox + i*usedL*scale, y = oy + j*usedW*scale;
+            ctx.fillRect(x+2, y+2, usedL*scale-4, usedW*scale-4);
+            ctx.strokeRect(x+2, y+2, usedL*scale-4, usedW*scale-4);
+          }
+        }
+      }
+      ids.forEach(id => els[id].addEventListener('input', draw));
+      draw();
+    })();
+    </script>
+{% endblock %}

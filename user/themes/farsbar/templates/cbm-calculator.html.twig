@@ -1,0 +1,95 @@
+{% extends 'partials/base.html.twig' %}
+{% block head %}
+    {% do assets.addCss('theme://css/tools.css') %}
+    {% set ld = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': page.title, 'url': page.url(true, true), 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'All', 'inLanguage': 'fa-IR', 'isAccessibleForFree': true} %}
+    <script type="application/ld+json">{{ ld|json_encode(256)|raw }}</script>
+{% endblock %}
+{% block content %}
+    {% set h = page.header %}
+    <section class="page-hero"><div class="container"><h1>{{ h.hero.title }}</h1><p>{{ h.hero.text }}</p></div></section>
+    <nav class="breadcrumb" aria-label="breadcrumb"><div class="container"><ul><li><a href="/">خانه</a></li><li>{{ page.title }}</li></ul></div></nav>
+
+    <div class="container tool-wrap">
+        <div class="card">
+            <div class="tool-head">
+                <h2>لیست اقلام بار (ابعاد به سانتی‌متر)</h2>
+                <button type="button" id="add-row" class="btn btn-secondary">+ افزودن ردیف</button>
+            </div>
+            <div class="table-wrap">
+                <table class="tool-table">
+                    <thead><tr><th>طول (cm)</th><th>عرض (cm)</th><th>ارتفاع (cm)</th><th>تعداد</th><th>وزن هر عدد (kg)</th><th>حذف</th></tr></thead>
+                    <tbody id="cbm-rows"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="card stat-box"><span>حجم کل (CBM)</span><strong id="out-cbm">0.000 m³</strong></div>
+            <div class="card stat-box"><span>وزن کل محموله</span><strong id="out-wt">0 kg</strong></div>
+            <div class="card stat-box"><span>تعداد کل بسته‌ها</span><strong id="out-qty">0</strong></div>
+            <div class="card stat-box"><span>پیشنهاد ظرفیتی</span><strong id="out-fit">—</strong></div>
+        </div>
+
+        <div class="card">
+            <h3>مقایسه با ظرفیت حجمی تقریبی ناوگان و کانتینر</h3>
+            <div id="fit-bars" class="fit-bars"></div>
+        </div>
+    </div>
+
+    <script>
+    (function(){
+      const tbody = document.getElementById('cbm-rows');
+      const caps = [
+        { name: 'خاور مسقف (~۲۰ m³)', v: 20 },
+        { name: 'کانتینر ۲۰ فوت (~۳۳ m³)', v: 33 },
+        { name: 'کانتینر ۴۰ فوت (~۶۷ m³)', v: 67 },
+        { name: 'تریلی چادری ۱۳.۶۰ (~۸۵ m³)', v: 85 }
+      ];
+      function addRow(l=60, w=40, h=40, q=10, wt=15) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td><input type="number" min="1" value="'+l+'" class="l"></td>' +
+          '<td><input type="number" min="1" value="'+w+'" class="w"></td>' +
+          '<td><input type="number" min="1" value="'+h+'" class="h"></td>' +
+          '<td><input type="number" min="1" value="'+q+'" class="q"></td>' +
+          '<td><input type="number" min="0" step="0.5" value="'+wt+'" class="wt"></td>' +
+          '<td><button type="button" class="del-btn" aria-label="حذف">✕</button></td>';
+        tr.querySelectorAll('input').forEach(i => i.addEventListener('input', calc));
+        tr.querySelector('.del-btn').addEventListener('click', () => { if (tbody.children.length > 1) { tr.remove(); calc(); } });
+        tbody.appendChild(tr);
+        calc();
+      }
+      function calc() {
+        let cbm = 0, wt = 0, qty = 0;
+        Array.from(tbody.children).forEach(tr => {
+          const l = +tr.querySelector('.l').value || 0;
+          const w = +tr.querySelector('.w').value || 0;
+          const h = +tr.querySelector('.h').value || 0;
+          const q = +tr.querySelector('.q').value || 0;
+          const u = +tr.querySelector('.wt').value || 0;
+          cbm += (l * w * h / 1000000) * q;
+          wt += u * q;
+          qty += q;
+        });
+        document.getElementById('out-cbm').textContent = cbm.toFixed(3) + ' m³';
+        document.getElementById('out-wt').textContent = wt.toLocaleString('fa-IR') + ' kg';
+        document.getElementById('out-qty').textContent = qty.toLocaleString('fa-IR');
+        let fit = 'وانت / نیسان';
+        if (cbm > 67 || wt > 22000) fit = 'تریلی یا چند دستگاه';
+        else if (cbm > 33 || wt > 15000) fit = 'تریلی چادری / کانتینر ۴۰ فوت';
+        else if (cbm > 20 || wt > 5000) fit = 'کامیون تک/جفت یا کانتینر ۲۰ فوت';
+        else if (cbm > 6 || wt > 2000) fit = 'خاور مسقف';
+        document.getElementById('out-fit').textContent = fit;
+
+        const bars = document.getElementById('fit-bars');
+        bars.innerHTML = '';
+        caps.forEach(c => {
+          const pct = Math.min(100, Math.round((cbm / c.v) * 100));
+          const over = cbm > c.v ? ' (بیش از ظرفیت)' : '';
+          bars.innerHTML += '<div class="fit-row"><div class="fit-label"><span>'+c.name+'</span><strong>'+pct+'٪'+over+'</strong></div><div class="bar-bg"><div class="bar-fill'+(over?' over':'')+'" style="width:'+pct+'%"></div></div></div>';
+        });
+      }
+      document.getElementById('add-row').addEventListener('click', () => addRow());
+      addRow(60, 40, 40, 20, 12);
+    })();
+    </script>
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends 'partials/base.html.twig' %}
+{% block head %}
+    {% do assets.addCss('theme://css/tools.css') %}
+    {% set ld = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': page.title, 'url': page.url(true, true), 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'All', 'inLanguage': 'fa-IR', 'isAccessibleForFree': true} %}
+    <script type="application/ld+json">{{ ld|json_encode(256)|raw }}</script>
+{% endblock %}
+{% block content %}
+    {% set h = page.header %}
+    <section class="page-hero"><div class="container"><h1>{{ h.hero.title }}</h1><p>{{ h.hero.text }}</p></div></section>
+    <nav class="breadcrumb" aria-label="breadcrumb"><div class="container"><ul><li><a href="/">خانه</a></li><li>{{ page.title }}</li></ul></div></nav>
+
+    <div class="container tool-wrap">
+        <div class="card form-grid">
+            <div class="field"><label for="t-type">نوع ناوگان / کانتینر</label>
+                <select id="t-type">
+                    <option value="520x215x210x5000">خاور مسقف (۵.۲ × ۲.۱۵ × ۲.۱ متر | ۵ تن)</option>
+                    <option value="650x235x230x10000">کامیون تک ۱۰ تن (۶.۵ × ۲.۳۵ × ۲.۳ متر)</option>
+                    <option value="750x240x240x15000">کامیون جفت ۱۵ تن (۷.۵ × ۲.۴ × ۲.۴ متر)</option>
+                    <option value="1360x245x265x22000" selected>تریلی چادری ۱۳.۶۰ (۱۳.۶ × ۲.۴۵ × ۲.۶۵ متر | ۲۲ تن)</option>
+                    <option value="590x235x239x21000">کانتینر ۲۰ فوت (۵.۹ × ۲.۳۵ × ۲.۳۹ متر)</option>
+                    <option value="1203x235x239x24000">کانتینر ۴۰ فوت (۱۲.۰۳ × ۲.۳۵ × ۲.۳۹ متر)</option>
+                </select>
+            </div>
+            <div class="field"><label for="t-pl">طول پالت/بسته (cm)</label><input id="t-pl" type="number" min="20" max="300" value="120"></div>
+            <div class="field"><label for="t-pw">عرض پالت/بسته (cm)</label><input id="t-pw" type="number" min="20" max="240" value="80"></div>
+            <div class="field"><label for="t-ph">ارتفاع پالت با بار (cm)</label><input id="t-ph" type="number" min="20" max="260" value="130"></div>
+            <div class="field"><label for="t-wt">وزن هر پالت (kg)</label><input id="t-wt" type="number" min="10" step="10" value="600"></div>
+            <div class="field"><label for="t-stack">قابلیت روی‌هم‌چینی</label>
+                <select id="t-stack"><option value="1">فقط ۱ طبقه (غیرقابل چیدمان روی هم)</option><option value="2">تا ۲ طبقه (در صورت تناسب ارتفاع)</option></select>
+            </div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="card stat-box"><span>ظرفیت کل (تعداد پالت)</span><strong id="tl-max">0</strong></div>
+            <div class="card stat-box"><span>تعداد در کف اتاق</span><strong id="tl-floor">0</strong></div>
+            <div class="card stat-box"><span>وزن کل بارگیری</span><strong id="tl-wt">0 kg</strong></div>
+            <div class="card stat-box"><span>متر بارگیری (LDM)</span><strong id="tl-ldm">0 m</strong></div>
+        </div>
+
+        <div id="tl-warn" class="alert alert-warning" hidden></div>
+
+        <div class="card canvas-card">
+            <h3>نمای بالا از چیدمان کف اتاق بار</h3>
+            <canvas id="truck-canvas" width="700" height="240"></canvas>
+        </div>
+    </div>
+
+    <script>
+    (function(){
+      const ids = ['t-type','t-pl','t-pw','t-ph','t-wt','t-stack'];
+      const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+      const cv = document.getElementById('truck-canvas');
+      const ctx = cv.getContext('2d');
+
+      function update() {
+        const [tL, tW, tH, maxWt] = els['t-type'].value.split('x').map(Number);
+        const pL = +els['t-pl'].value || 1, pW = +els['t-pw'].value || 1, pH = +els['t-ph'].value || 1;
+        const pWt = +els['t-wt'].value || 0, allowStack = +els['t-stack'].value || 1;
+
+        const aX = Math.floor(tL / pL), aY = Math.floor(tW / pW), nA = aX * aY;
+        const bX = Math.floor(tL / pW), bY = Math.floor(tW / pL), nB = bX * bY;
+        const rot = nB > nA;
+        const cols = rot ? bX : aX, rows = rot ? bY : aY;
+        const uL = rot ? pW : pL, uW = rot ? pL : pW;
+        const floorCount = Math.max(nA, nB);
+        const layers = Math.min(allowStack, Math.max(1, Math.floor(tH / pH)));
+        const total = floorCount * layers;
+        const totalWt = total * pWt;
+        const ldm = ((cols * uL) / 100).toFixed(2);
+
+        document.getElementById('tl-max').textContent = total.toLocaleString('fa-IR');
+        document.getElementById('tl-floor').textContent = floorCount.toLocaleString('fa-IR');
+        document.getElementById('tl-wt').textContent = totalWt.toLocaleString('fa-IR') + ' kg';
+        document.getElementById('tl-ldm').textContent = ldm + ' m';
+
+        const warn = document.getElementById('tl-warn');
+        if (totalWt > maxWt) {
+          warn.hidden = false;
+          warn.textContent = 'هشدار وزن: وزن کل (' + totalWt.toLocaleString('fa-IR') + ' کیلوگرم) از ظرفیت اسمی این ناوگان (' + maxWt.toLocaleString('fa-IR') + ' کیلوگرم) بیشتر است. تعداد پالت را کاهش دهید.';
+        } else { warn.hidden = true; }
+
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        const pad = 20;
+        const scale = Math.min((cv.width - pad*2)/tL, (cv.height - pad*2)/tW);
+        const ox = (cv.width - tL*scale)/2, oy = (cv.height - tW*scale)/2;
+        ctx.fillStyle = '#f1f5f9'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+        ctx.fillRect(ox, oy, tL*scale, tW*scale); ctx.strokeRect(ox, oy, tL*scale, tW*scale);
+
+        ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 1.2;
+        for (let i=0; i<cols; i++) {
+          for (let j=0; j<rows; j++) {
+            const x = ox + i*uL*scale, y = oy + j*uW*scale;
+            ctx.fillRect(x+1.5, y+1.5, uL*scale-3, uW*scale-3);
+            ctx.strokeRect(x+1.5, y+1.5, uL*scale-3, uW*scale-3);
+          }
+        }
+      }
+      ids.forEach(id => els[id].addEventListener('input', update));
+      update();
+    })();
+    </script>
+{% endblock %}
