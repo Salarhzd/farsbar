@@ -1,14 +1,19 @@
 {% extends 'partials/base.html.twig' %}
 {% block head %}
     {% do assets.addCss('theme://css/contact.css') %}
-    {% set ld = {'@context': 'https://schema.org', '@graph': [
-        {'@type': 'ContactPage', 'name': page.title, 'url': page.url(true, true), 'inLanguage': 'fa-IR'},
-        {'@type': 'LocalBusiness', '@id': 'https://farsbar24.ir', 'name': 'فارس‌بار ۲۴', 'hasMap': page.header.map.link, 'openingHoursSpecification': {'@type': 'OpeningHoursSpecification', 'dayOfWeek': ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'], 'opens': '08:00', 'closes': '20:00'}}
-    ]} %}
+    {% if config.site.service_active %}
+        {% set ld = {'@context': 'https://schema.org', '@graph': [
+            {'@type': 'ContactPage', 'name': page.title, 'url': page.url(true, true), 'inLanguage': 'fa-IR'},
+            {'@type': 'LocalBusiness', '@id': 'https://farsbar24.ir', 'name': 'فارس‌بار ۲۴', 'hasMap': page.header.map.link, 'openingHoursSpecification': {'@type': 'OpeningHoursSpecification', 'dayOfWeek': ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'], 'opens': '08:00', 'closes': '20:00'}}
+        ]} %}
+    {% else %}
+        {% set ld = {'@context': 'https://schema.org', '@type': 'ContactPage', 'name': page.title, 'url': page.url(true, true), 'inLanguage': 'fa-IR'} %}
+    {% endif %}
     <script type="application/ld+json">{{ ld|json_encode(256)|raw }}</script>
 {% endblock %}
 {% block content %}
     {% set h = page.header %}
+    {% if config.site.service_active %}
     <section class="page-hero">
         <div class="container">
             <h1>{{ h.hero.title }}</h1>
@@ -54,4 +59,30 @@
             </div>
         </section>
     </div>
+    {% else %}
+    {% set r = h.reference %}
+    <section class="page-hero">
+        <div class="container">
+            <h1>{{ r.hero.title }}</h1>
+            <p>{{ r.hero.text }}</p>
+        </div>
+    </section>
+    <nav class="breadcrumb" aria-label="breadcrumb">
+        <div class="container"><ul><li><a href="/">خانه</a></li><li>{{ page.title }}</li></ul></div>
+    </nav>
+
+    <div class="container contact-wrap">
+        <div class="alert alert-info">{{ r.notice }}</div>
+        <div class="grid-auto contact-cards">
+            {% for c in r.cards %}
+            <article class="card contact-card">
+                <span class="contact-icon">{{ c.icon }}</span>
+                <h2 class="contact-title">{{ c.title }}</h2>
+                <p class="text-muted">{{ c.text }}</p>
+                <a class="contact-link" href="{{ c.url }}">{{ c.label }}</a>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 {% endblock %}

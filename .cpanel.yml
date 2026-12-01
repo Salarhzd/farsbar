@@ -9,4 +9,3 @@ deployment:
     - /bin/cp manifest.json $DEPLOYPATH
     - /bin/cp icon-192.png $DEPLOYPATH
     - /bin/cp icon-512.png $DEPLOYPATH
-    - /bin/cp blog/madarak-barnameh.html $DEPLOYPATH/legacy-madarak-barnameh.html
