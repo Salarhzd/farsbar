@@ -1,0 +1,160 @@
+{% extends 'partials/base.html.twig' %}
+{% block head %}
+    {% do assets.addCss('theme://css/tools.css') %}
+    {% set ld = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': page.title, 'url': page.url(true, true), 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'All', 'inLanguage': 'fa-IR', 'isAccessibleForFree': true} %}
+    <script type="application/ld+json">{{ ld|json_encode(256)|raw }}</script>
+{% endblock %}
+{% block content %}
+    {% set h = page.header %}
+    <section class="page-hero"><div class="container"><h1>{{ h.hero.title }}</h1><p>{{ h.hero.text }}</p></div></section>
+    <nav class="breadcrumb" aria-label="breadcrumb"><div class="container"><ul><li><a href="/">خانه</a></li><li>{{ page.title }}</li></ul></div></nav>
+
+    <div class="container tool-wrap">
+        <div class="card form-grid">
+            <div class="field"><label for="lp-veh">ناوگان / کانتینر</label>
+                <select id="lp-veh">
+                    <option value="1360x245x265x22000" selected>تریلی چادری ۱۳.۶۰ (۲۲ تن)</option>
+                    <option value="1203x235x239x24000">کانتینر ۴۰ فوت (۲۴ تن)</option>
+                    <option value="590x235x239x21000">کانتینر ۲۰ فوت (۲۱ تن)</option>
+                    <option value="750x240x240x15000">کامیون جفت ۱۵ تن</option>
+                    <option value="520x215x210x5000">خاور مسقف ۵ تن</option>
+                </select>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+                <button type="button" id="lp-add" class="btn btn-secondary">+ افزودن قلم بار</button>
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+                <button type="button" onclick="window.print()" class="btn btn-primary">چاپ برگه‌ی بارگیری</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="table-wrap">
+                <table class="tool-table">
+                    <thead><tr><th>نام قلم</th><th>طول</th><th>عرض</th><th>ارتفاع</th><th>تعداد</th><th>وزن (kg)</th><th>نوبت تخلیه</th><th>روی‌هم‌چینی</th><th>حذف</th></tr></thead>
+                    <tbody id="lp-rows"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="card stat-box"><span>اقلام جاگرفته</span><strong id="lp-placed">0 / 0</strong></div>
+            <div class="card stat-box"><span>وزن کل بار</span><strong id="lp-wt">0 kg</strong></div>
+            <div class="card stat-box"><span>متر بارگیری (LDM)</span><strong id="lp-ldm">0 m</strong></div>
+            <div class="card stat-box"><span>تعادل محور جلو / عقب</span><strong id="lp-bal">—</strong></div>
+        </div>
+
+        <div id="lp-warn" class="alert alert-warning" hidden></div>
+
+        <div class="card canvas-card">
+            <h3>نمای سه‌بعدی ایزومتریک چیدمان (رنگ‌بندی بر اساس نوبت تخلیه)</h3>
+            <canvas id="iso-canvas" width="760" height="380"></canvas>
+            <p class="text-muted">بارهای نوبت تخلیه‌ی دیرتر به سمت جلوی اتاق (دیواره‌ی جلو) و نوبت ۱ نزدیک‌تر به درِ عقب چیده می‌شوند.</p>
+        </div>
+    </div>
+
+    <script>
+    (function(){
+      const tbody = document.getElementById('lp-rows');
+      const vehEl = document.getElementById('lp-veh');
+      const cv = document.getElementById('iso-canvas');
+      const ctx = cv.getContext('2d');
+      const colors = ['#0ea5e9','#f97316','#10b981','#8b5cf6','#ef4444'];
+
+      function addRow(name='یوروپالت', l=120, w=80, h=120, q=6, wt=500, stop=1, stack=true) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td><input type="text" value="'+name+'" class="n" style="width:95px"></td>' +
+          '<td><input type="number" min="20" value="'+l+'" class="l"></td>' +
+          '<td><input type="number" min="20" value="'+w+'" class="w"></td>' +
+          '<td><input type="number" min="20" value="'+h+'" class="h"></td>' +
+          '<td><input type="number" min="1" value="'+q+'" class="q"></td>' +
+          '<td><input type="number" min="1" value="'+wt+'" class="wt"></td>' +
+          '<td><input type="number" min="1" max="5" value="'+stop+'" class="st"></td>' +
+          '<td><input type="checkbox" '+(stack?'checked':'')+' class="sk" style="width:18px;height:18px"></td>' +
+          '<td><button type="button" class="del-btn">✕</button></td>';
+        tr.querySelectorAll('input').forEach(i => i.addEventListener('input', solve));
+        tr.querySelector('.del-btn').addEventListener('click', () => { if (tbody.children.length > 1) { tr.remove(); solve(); } });
+        tbody.appendChild(tr);
+        solve();
+      }
+
+      function solve() {
+        const [vL, vW, vH, maxWt] = vehEl.value.split('x').map(Number);
+        const units = [];
+        Array.from(tbody.children).forEach((tr, idx) => {
+          const q = +tr.querySelector('.q').value || 0;
+          const u = {
+            l: +tr.querySelector('.l').value || 50,
+            w: +tr.querySelector('.w').value || 50,
+            h: +tr.querySelector('.h').value || 50,
+            wt: +tr.querySelector('.wt').value || 0,
+            stop: +tr.querySelector('.st').value || 1,
+            stack: tr.querySelector('.sk').checked,
+            color: colors[( (+tr.querySelector('.st').value || 1) - 1 ) % colors.length]
+          };
+          for (let k=0; k<q; k++) units.push({...u});
+        });
+        // Sort: later stop first (front wall), heavier first
+        units.sort((a,b) => b.stop - a.stop || b.wt - a.wt);
+
+        const placed = [];
+        let curX = 0, curY = 0, curZ = 0, rowMaxL = 0, totalWt = 0;
+        for (const u of units) {
+          if (totalWt + u.wt > maxWt) continue;
+          if (curZ > 0 && curZ + u.h <= vH && u.stack) {
+            // stack on previous slot if fits
+          }
+          if (curY + u.w > vW) { curY = 0; curX += rowMaxL; rowMaxL = 0; }
+          if (curX + u.l > vL) continue;
+          placed.push({ ...u, x: curX, y: curY, z: 0 });
+          rowMaxL = Math.max(rowMaxL, u.l);
+          curY += u.w;
+          totalWt += u.wt;
+        }
+
+        const maxX = placed.reduce((m, p) => Math.max(m, p.x + p.l), 0);
+        const cogX = totalWt ? placed.reduce((s, p) => s + (p.x + p.l/2)*p.wt, 0) / totalWt : vL/2;
+        const rearPct = Math.min(100, Math.max(0, Math.round((cogX / vL) * 100)));
+        const frontPct = 100 - rearPct;
+
+        document.getElementById('lp-placed').textContent = placed.length.toLocaleString('fa-IR') + ' / ' + units.length.toLocaleString('fa-IR');
+        document.getElementById('lp-wt').textContent = totalWt.toLocaleString('fa-IR') + ' kg';
+        document.getElementById('lp-ldm').textContent = (maxX / 100).toFixed(2) + ' m';
+        document.getElementById('lp-bal').textContent = frontPct + '٪ جلو / ' + rearPct + '٪ عقب';
+
+        const warn = document.getElementById('lp-warn');
+        const msgs = [];
+        if (placed.length < units.length) msgs.push((units.length - placed.length) + ' قلم به دلیل محدودیت فضا یا وزن جا نگرفت.');
+        if (frontPct > 68 || rearPct > 68) msgs.push('هشدار تعادل: توزیع وزن نامتقارن است؛ اقلام سنگین‌تر را به مرکز اتاق نزدیک کنید.');
+        warn.hidden = msgs.length === 0;
+        warn.textContent = msgs.join(' ');
+
+        // Isometric 3D draw
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        const sc = Math.min(340 / vL, 120 / vW);
+        const ox = 220, oy = 220;
+        const iso = (x, y, z) => [ox + (x - y) * 0.866 * sc, oy + (x + y) * 0.45 * sc - z * sc];
+
+        function box(x, y, z, l, w, h, fill, stroke, alpha=1) {
+          ctx.save(); ctx.globalAlpha = alpha;
+          const p000 = iso(x,y,z), p100 = iso(x+l,y,z), p110 = iso(x+l,y+w,z), p010 = iso(x,y+w,z);
+          const p001 = iso(x,y,z+h), p101 = iso(x+l,y,z+h), p111 = iso(x+l,y+w,z+h), p011 = iso(x,y+w,z+h);
+          const poly = (pts, c) => { ctx.beginPath(); pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])); ctx.closePath(); if(c){ctx.fillStyle=c;ctx.fill();} ctx.strokeStyle=stroke; ctx.stroke(); };
+          poly([p001,p101,p111,p011], fill);
+          poly([p010,p110,p111,p011], fill);
+          poly([p100,p110,p111,p101], fill);
+          ctx.restore();
+        }
+
+        // Truck wireframe
+        box(0, 0, 0, vL, vW, vH, 'rgba(226,232,240,0.22)', '#475569', 1);
+        placed.forEach(p => box(p.x, p.y, p.z, p.l, p.w, p.h, p.color, '#0f172a', 0.88));
+      }
+
+      document.getElementById('lp-add').addEventListener('click', () => addRow('کارتن/پالت', 120, 80, 100, 4, 400, 2, true));
+      vehEl.addEventListener('change', solve);
+      addRow('پالت نوبت ۲ (ته تریلی)', 120, 80, 120, 8, 600, 2, true);
+      addRow('پالت نوبت ۱ (دم در)', 120, 80, 110, 6, 450, 1, true);
+    })();
+    </script>
+{% endblock %}
