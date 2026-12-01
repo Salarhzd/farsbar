@@ -1,0 +1,62 @@
+{% extends 'partials/base.html.twig' %}
+{% block head %}
+    {% do assets.addCss('theme://css/tools.css') %}
+    {% set ld = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': page.title, 'url': page.url(true, true), 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'All', 'inLanguage': 'fa-IR', 'isAccessibleForFree': true} %}
+    <script type="application/ld+json">{{ ld|json_encode(256)|raw }}</script>
+{% endblock %}
+{% block content %}
+    {% set h = page.header %}
+    <section class="page-hero"><div class="container"><h1>{{ h.hero.title }}</h1><p>{{ h.hero.text }}</p></div></section>
+    <nav class="breadcrumb" aria-label="breadcrumb"><div class="container"><ul><li><a href="/">خانه</a></li><li>{{ page.title }}</li></ul></div></nav>
+
+    <div class="container tool-wrap">
+        <div class="card form-grid">
+            <div class="field"><label for="tp-km">مسافت کل سفر (کیلومتر)</label><input id="tp-km" type="number" min="1" value="920"></div>
+            <div class="field"><label for="tp-rate">کرایه‌ی ناخالص (تومان)</label><input id="tp-rate" type="number" min="0" step="100000" value="30000000"></div>
+            <div class="field"><label for="tp-cons">مصرف سوخت (لیتر در ۱۰۰ کیلومتر)</label><input id="tp-cons" type="number" min="1" step="0.5" value="35"></div>
+            <div class="field"><label for="tp-fprice">قیمت هر لیتر سوخت (تومان)</label><input id="tp-fprice" type="number" min="0" step="50" value="300"></div>
+            <div class="field"><label for="tp-comm">کمیسیون و هزینه‌ی بارنامه (٪)</label><input id="tp-comm" type="number" min="0" max="50" step="0.5" value="10"></div>
+            <div class="field"><label for="tp-extra">سایر هزینه‌ها: عوارضی، غذا، استهلاک (تومان)</label><input id="tp-extra" type="number" min="0" step="100000" value="2500000"></div>
+        </div>
+
+        <div class="stat-grid">
+            <div class="card stat-box"><span>سوخت مورد نیاز</span><strong id="tp-liters">0 لیتر</strong></div>
+            <div class="card stat-box"><span>جمع هزینه‌ها</span><strong id="tp-cost">0 تومان</strong></div>
+            <div class="card stat-box"><span>سود خالص سفر</span><strong id="tp-net">0 تومان</strong></div>
+            <div class="card stat-box"><span>درآمد خالص هر کیلومتر</span><strong id="tp-perkm">0 تومان</strong></div>
+        </div>
+
+        <p class="alert alert-info"><strong>یادآوری:</strong> تمام اعداد ورودی توسط شما تنظیم می‌شوند و نتیجه صرفاً یک برآورد کمکی برای تصمیم‌گیری پیش از قبول بار است.</p>
+    </div>
+
+    <script>
+    (function(){
+      const ids = ['tp-km','tp-rate','tp-cons','tp-fprice','tp-comm','tp-extra'];
+      const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+      function calc() {
+        const km = +els['tp-km'].value || 0;
+        const rate = +els['tp-rate'].value || 0;
+        const cons = +els['tp-cons'].value || 0;
+        const fprice = +els['tp-fprice'].value || 0;
+        const commPct = +els['tp-comm'].value || 0;
+        const extra = +els['tp-extra'].value || 0;
+
+        const liters = (km / 100) * cons;
+        const fuelCost = liters * fprice;
+        const commCost = rate * (commPct / 100);
+        const totalCost = Math.round(fuelCost + commCost + extra);
+        const net = Math.round(rate - totalCost);
+        const perKm = km > 0 ? Math.round(net / km) : 0;
+
+        document.getElementById('tp-liters').textContent = Math.round(liters).toLocaleString('fa-IR') + ' لیتر';
+        document.getElementById('tp-cost').textContent = totalCost.toLocaleString('fa-IR') + ' تومان';
+        const netEl = document.getElementById('tp-net');
+        netEl.textContent = net.toLocaleString('fa-IR') + ' تومان';
+        netEl.style.color = net < 0 ? '#dc2626' : 'var(--success)';
+        document.getElementById('tp-perkm').textContent = perKm.toLocaleString('fa-IR') + ' تومان';
+      }
+      ids.forEach(id => els[id].addEventListener('input', calc));
+      calc();
+    })();
+    </script>
+{% endblock %}
