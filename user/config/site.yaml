@@ -5,6 +5,8 @@ author:
   email: info@farsbar24.ir
 taxonomies: [category, tag]
 metadata:
-  description: 'باربری شیراز و صدور بارنامه دولتی در پایانه اکبرآباد، تامین بار برگشتی و حمل بار به سراسر کشور'
+  description: 'راهنمای مستقل قوانین بارنامه، پایانه‌ها و مسیرهای حمل بار در شیراز و ایران'
 blog:
   route: '/blog'
+# false = حالت مرجع (بدون خدمات)؛ true = حالت خدماتی. قبل از true کردن، همه‌ی ادعاها و نرخ‌ها را راستی‌آزمایی کنید.
+service_active: false

@@ -4,6 +4,7 @@
 {% endblock %}
 {% block content %}
     {% set h = page.header %}
+    {% if config.site.service_active %}
     {% if h.status_text %}
     <div class="status-bar"><div class="container"><span class="pulse-dot"></span> <strong>وضعیت پایانه اکبرآباد:</strong> <span>{{ h.status_text }}</span></div></div>
     {% endif %}
@@ -108,6 +109,89 @@
             </ol>
         </div>
     </section>
+    {% else %}
+    {% set r = h.reference %}
+    {% if h.updated %}
+    <div class="updated-bar"><div class="container">آخرین به‌روزرسانی محتوا: <strong>{{ h.updated }}</strong></div></div>
+    {% endif %}
+
+    <section class="hero">
+        <div class="container">
+            <h1>{{ r.hero.title }}</h1>
+            <h2>{{ r.hero.subtitle }}</h2>
+            <p class="hero-text">{{ r.hero.text }}</p>
+            <div class="hero-cta">
+                <a class="btn btn-primary" href="{{ r.hero.primary_cta_url }}">{{ r.hero.primary_cta_text }}</a>
+                <a class="btn btn-ghost" href="{{ r.hero.secondary_cta_url }}">{{ r.hero.secondary_cta_text }}</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="section section-white">
+        <div class="container prose-box">
+            <h2 class="seo-h">{{ r.about.title }}</h2>
+            {% for p in r.about.paragraphs %}<p>{{ p }}</p>{% endfor %}
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-title"><h2>راهنماهای اصلی</h2></div>
+            <div class="grid-auto">
+                {% for q in r.quick_links %}
+                <article class="card">
+                    <h3 class="card-title">{{ q.title }}</h3>
+                    <p class="text-muted">{{ q.desc }}</p>
+                    <a class="btn btn-primary" href="{{ q.url }}">{{ q.label }}</a>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    {% set blog = page.find('/blog') %}
+    {% if blog and blog.collection|length %}
+    <section class="section section-white">
+        <div class="container">
+            <div class="section-title"><h2>آخرین مقالات</h2></div>
+            <div class="grid-auto">
+                {% for p in blog.collection|slice(0, 6) %}
+                <article class="card">
+                    <h3 class="card-title"><a href="{{ p.url }}">{{ p.title }}</a></h3>
+                    <p class="text-muted">{{ p.header.description }}</p>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="section">
+        <div class="container">
+            <div class="section-title"><h2>ابزارها</h2></div>
+            <div class="grid-auto">
+                {% for t in r.tools %}
+                <article class="card">
+                    <h3 class="card-title">{{ t.title }}</h3>
+                    <p class="text-muted">{{ t.desc }}</p>
+                    {% if t.status %}<span class="badge-soon">{{ t.status }}</span>{% else %}<a class="btn btn-primary" href="{{ t.url }}">باز کردن ابزار</a>{% endif %}
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section id="faq" class="section section-white">
+        <div class="container">
+            <div class="section-title"><h2>سوالات متداول</h2></div>
+            <div class="faq-list">
+                {% for f in r.faq %}
+                <details class="faq-item"><summary>{{ f.q }}</summary><p>{{ f.a }}</p></details>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
 
     <div class="container">{% include 'partials/cta.html.twig' %}</div>
 {% endblock %}

@@ -1,5 +1,13 @@
+{% if config.site.service_active %}
 <div class="cta-box">
     <h2>همین الان بار خود را رزرو کنید</h2>
     <p>کارشناسان فارس‌بار ۲۴ آماده مشاوره رایگان و ارائه بهترین قیمت هستند.</p>
     <a class="btn btn-primary" href="https://t.me/farsbar24" target="_blank" rel="noopener">💬 پیام در تلگرام: @farsbar24</a>
 </div>
+{% else %}
+<div class="cta-box">
+    <h2>خطایی دیدید یا موضوعی پیشنهاد دارید؟</h2>
+    <p>اگر مطلبی قدیمی یا نادرست بود، یا موضوعی برای راهنماها پیشنهاد دارید، به ما اطلاع بدهید.</p>
+    <a class="btn btn-primary" href="/contact">صفحه تماس</a>
+</div>
+{% endif %}

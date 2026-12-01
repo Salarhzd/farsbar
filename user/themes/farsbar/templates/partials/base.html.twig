@@ -3,8 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {% set seo_title = page.header.seo_title ?: (page.title ~ ' | ' ~ site.title) %}
-    {% set seo_desc = page.header.description ?: site.metadata.description %}
+    {% set ref = (not config.site.service_active) ? page.header.reference : null %}
+    {% set seo_title = (ref and ref.seo_title) ? ref.seo_title : (page.header.seo_title ?: (page.title ~ ' | ' ~ site.title)) %}
+    {% set seo_desc = (ref and ref.description) ? ref.description : (page.header.description ?: site.metadata.description) %}
     <title>{{ seo_title }}</title>
     <meta name="description" content="{{ seo_desc }}">
     <meta name="author" content="{{ site.title }}">

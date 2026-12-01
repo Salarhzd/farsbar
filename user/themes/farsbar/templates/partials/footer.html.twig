@@ -1,3 +1,4 @@
+{% if config.site.service_active %}
 <footer class="footer">
     <div class="container">
         <div class="footer-grid">
@@ -31,3 +32,34 @@
     {{ {'@context': 'https://schema.org', '@type': 'LocalBusiness', 'name': 'باربری شیراز فارس‌بار ۲۴', '@id': 'https://farsbar24.ir', 'url': 'https://farsbar24.ir', 'address': {'@type': 'PostalAddress', 'streetAddress': 'پایانه بزرگ باربری اکبرآباد، کمربندی شیراز', 'addressLocality': 'شیراز', 'addressRegion': 'فارس', 'addressCountry': 'IR'}, 'geo': {'@type': 'GeoCoordinates', 'latitude': 29.682651635517836, 'longitude': 52.53033581112522}, 'sameAs': ['https://t.me/farsbar24']}|json_encode(256)|raw }}
     </script>
 </footer>
+{% else %}
+<footer class="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <h3>🚛 فارس‌بار ۲۴</h3>
+                <p>راهنمای مستقل اطلاعات حمل‌ونقل جاده‌ای برای رانندگان و صاحبان بار. این سایت فعلاً خدمت حمل یا ثبت سفارش ارائه نمی‌دهد.</p>
+            </div>
+            <div>
+                <h4>دسترسی سریع</h4>
+                <ul>
+                    <li><a href="/">صفحه اصلی</a></li>
+                    <li><a href="/blog">راهنماها و مقالات</a></li>
+                    <li><a href="/#about">درباره سایت</a></li>
+                    <li><a href="/contact">تماس با ما</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4>ارتباط</h4>
+                <ul>
+                    <li>✉️ <a href="mailto:info@farsbar24.ir">info@farsbar24.ir</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">© ۱۴۰۵ فارس‌بار ۲۴</div>
+    </div>
+    <script type="application/ld+json">
+    {{ {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'فارس‌بار ۲۴', 'url': 'https://farsbar24.ir', 'inLanguage': 'fa-IR'}|json_encode(256)|raw }}
+    </script>
+</footer>
+{% endif %}
