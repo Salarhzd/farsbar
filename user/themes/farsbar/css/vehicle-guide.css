@@ -1,0 +1,10 @@
+.vg-wrap { max-width: 820px; padding: var(--sp-12) var(--sp-6); }
+.vg-form { display: grid; gap: var(--sp-6); margin-bottom: var(--sp-6); }
+.vg-field { display: flex; flex-direction: column; gap: var(--sp-2); }
+.vg-field label { font-weight: 700; color: var(--primary); }
+.vg-field input, .vg-field select { font-family: inherit; font-size: var(--fs-md); padding: .85rem 1rem; border: 1.5px solid var(--border); border-radius: var(--radius); background: #fff; color: var(--text); }
+.vg-field input:focus, .vg-field select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249,115,22,.15); }
+.vg-result h2 { margin: var(--sp-3) 0 var(--sp-2); color: var(--primary); }
+.vg-tips { margin: var(--sp-4) 0 var(--sp-6); padding-right: 1.5rem; list-style: disc; color: var(--text-body); }
+.vg-tips li { margin-bottom: .4rem; }
+.vg-actions { display: flex; gap: var(--sp-3); flex-wrap: wrap; }

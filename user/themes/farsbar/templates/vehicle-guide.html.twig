@@ -1,0 +1,105 @@
+{% extends 'partials/base.html.twig' %}
+{% block head %}
+    {% do assets.addCss('theme://css/vehicle-guide.css') %}
+    {% set ld = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': page.title, 'url': page.url(true, true), 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'All', 'inLanguage': 'fa-IR', 'isAccessibleForFree': true} %}
+    <script type="application/ld+json">{{ ld|json_encode(256)|raw }}</script>
+{% endblock %}
+{% block content %}
+    {% set h = page.header %}
+    <section class="page-hero">
+        <div class="container">
+            <h1>{{ h.hero.title }}</h1>
+            <p>{{ h.hero.text }}</p>
+        </div>
+    </section>
+    <nav class="breadcrumb" aria-label="breadcrumb">
+        <div class="container"><ul><li><a href="/">خانه</a></li><li>{{ page.title }}</li></ul></div>
+    </nav>
+
+    <div class="container vg-wrap">
+        <form id="vg-form" class="card vg-form">
+            <div class="vg-field">
+                <label for="vg-weight">وزن تقریبی بار (تن)</label>
+                <input id="vg-weight" type="number" min="0.1" max="60" step="0.5" value="5" required>
+                <small class="text-muted">مثلاً ۲ تن برای نیسان، ۵ تن برای خاور، ۱۰ تن برای تک، ۱۵ تن برای جفت، ۲۲ تن برای تریلی.</small>
+            </div>
+            <div class="vg-field">
+                <label for="vg-type">نوع محموله</label>
+                <select id="vg-type">
+                    <option value="general">بار عمومی / پالتی / کارتن</option>
+                    <option value="fragile">حساس به رطوبت / شکستنی / لوازم خانگی</option>
+                    <option value="cold">فاسدشدنی / مواد غذایی / کشاورزی یخچالی</option>
+                    <option value="bulk">فله / مصالح ساختمانی / معدنی</option>
+                    <option value="heavy">ماشین‌آلات سنگین / بار ترافیکی</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">پیشنهاد ماشین مناسب</button>
+        </form>
+
+        <section id="vg-result" class="card vg-result" aria-live="polite">
+            <span class="badge">پیشنهاد بر اساس ورودی شما</span>
+            <h2 id="res-title">—</h2>
+            <p id="res-desc" class="text-muted"></p>
+            <ul id="res-tips" class="vg-tips"></ul>
+            <div class="vg-actions">
+                <a class="btn btn-primary" href="/checklist">بررسی مدارک بارنامه</a>
+                <a class="btn btn-secondary" href="/blog/naghse-madarak-barnameh">راهنمای مدارک</a>
+            </div>
+        </section>
+
+        <p class="alert alert-info"><strong>یادآوری:</strong> ظرفیت مجاز واقعی به نوع اتاق، تعداد محورها و ضوابط باسکول سازمان راهداری بستگی دارد. پیش از بارگیری، تناژ مجاز دقیق را از شرکت حمل‌ونقل استعلام کنید.</p>
+    </div>
+
+    <script>
+    (function(){
+      const form = document.getElementById('vg-form');
+      const wEl = document.getElementById('vg-weight');
+      const tEl = document.getElementById('vg-type');
+      const titleEl = document.getElementById('res-title');
+      const descEl = document.getElementById('res-desc');
+      const tipsEl = document.getElementById('res-tips');
+
+      function recommend() {
+        const w = parseFloat(wEl.value) || 0;
+        const t = tEl.value;
+        let name = '', desc = '', tips = [];
+
+        if (t === 'heavy' || w > 24) {
+          name = 'تریلی کمرشکن یا بوژی (بار ترافیکی)';
+          desc = 'برای ماشین‌آلات سنگین، تجهیزات صنعتی بزرگ یا بارهای بالای ۲۴ تن.';
+          tips = ['نیاز به هماهنگی مجوز ترافیکی و مسیر مجاز در صورت ابعاد یا وزن غیرمتعارف.', 'مهار با زنجیر و سیم‌بکسل استاندارد پیش از حرکت ضروری است.'];
+        } else if (t === 'cold') {
+          if (w <= 2) { name = 'نیسان یخچالی'; desc = 'مناسب برای بارهای کم‌وزن یخچالی تا حدود ۲ تن.'; }
+          else if (w <= 5) { name = 'خاور یخچالی (کامیونت)'; desc = 'مناسب برای توزیع مواد غذایی و بارهای یخچالی حدود ۲ تا ۵ تن.'; }
+          else if (w <= 10) { name = 'کامیون تک یخچالی (۱۰ تن)'; desc = 'مناسب برای محموله‌های یخچالی بین‌شهری تا حدود ۱۰ تن.'; }
+          else { name = 'تریلی یخچالی'; desc = 'مناسب برای بارهای عمده‌ی کشاورزی، لبنی و صادراتی بالای ۱۰ تن.'; }
+          tips = ['پیش از بارگیری، دمای کانتینر را به محدوده‌ی استاندارد کالا برسانید.', 'در مسیرهای گرم جنوب (مثل بندرعباس) سلامت موتور یخچال را چک کنید.'];
+        } else if (t === 'bulk') {
+          if (w <= 5) { name = 'خاور کمپرسی یا روباز'; desc = 'مناسب برای مصالح و بارهای فله‌ی سبک تا ۵ تن.'; }
+          else if (w <= 10) { name = 'کامیون تک کمپرسی (۱۰ تن)'; desc = 'مناسب برای بارهای ساختمانی و معدنی تا حدود ۱۰ تن.'; }
+          else if (w <= 15) { name = 'کامیون جفت کمپرسی (۱۵ تن)'; desc = 'مناسب برای بارهای فله‌ی سنگین‌تر تا حدود ۱۵ تن.'; }
+          else { name = 'تریلی کمپرسی'; desc = 'مناسب برای حمل عمده‌ی مصالح و مواد معدنی تا حدود ۲۲ تن.'; }
+          tips = ['پوشش چادر روی بار فله برای جلوگیری از ریزش و جریمه الزامی است.', 'وزن باسکول باید دقیقاً با ظرفیت مجاز محورها تطابق داشته باشد.'];
+        } else {
+          const body = t === 'fragile' ? 'مسقف / چادری (ترانزیت)' : 'روباز یا مسقف/چادری';
+          if (w <= 2) { name = 'وانت یا نیسان (' + body + ')'; desc = 'مناسب برای بارهای سبک و سریع تا حدود ۲ تن.'; }
+          else if (w <= 5) { name = 'خاور / کامیونت (' + body + ')'; desc = 'مناسب برای بارهای ۲ تا ۵ تن، پالتی یا حساس به باران.'; }
+          else if (w <= 10) { name = 'کامیون تک ۱۰ تن (' + body + ')'; desc = 'مناسب برای بارهای کارخانه‌ای و صنعتی تا حدود ۱۰ تن.'; }
+          else if (w <= 15) { name = 'کامیون جفت ۱۵ تن (' + body + ')'; desc = 'مناسب برای محموله‌های متوسط تا سنگین (۱۰ تا ۱۵ تن).'; }
+          else { name = 'تریلی کفی یا چادری (ترانزیت)'; desc = 'مناسب برای بارهای عمده‌ی بین‌شهری و پالتی (۱۵ تا ۲۲ تن).'; }
+          tips = ['برای بارهای ارزشمند، درباره‌ی بیمه‌ی تکمیلی علاوه بر بیمه‌ی پایه‌ی بارنامه هماهنگ کنید.', 'پالت‌بندی و تسمه‌کشی استاندارد از آسیب در طول مسیر جلوگیری می‌کند.'];
+        }
+
+        titleEl.textContent = name;
+        descEl.textContent = desc;
+        tipsEl.innerHTML = '';
+        tips.forEach(txt => { const li = document.createElement('li'); li.textContent = txt; tipsEl.appendChild(li); });
+      }
+
+      form.addEventListener('submit', e => { e.preventDefault(); recommend(); });
+      wEl.addEventListener('input', recommend);
+      tEl.addEventListener('change', recommend);
+      recommend();
+    })();
+    </script>
+{% endblock %}
