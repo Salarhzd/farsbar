@@ -46,20 +46,23 @@
                     <li><a href="/">صفحه اصلی</a></li>
                     <li><a href="/blog">راهنماها و مقالات</a></li>
                     <li><a href="/#about">درباره سایت</a></li>
-                    <li><a href="/contact">تماس با ما</a></li>
+                    <li><a href="/#faq">سوالات متداول</a></li>
                 </ul>
             </div>
             <div>
                 <h4>ارتباط</h4>
                 <ul>
-                    <li>✉️ <a href="mailto:info@farsbar24.ir">info@farsbar24.ir</a></li>
+                    <li><a href="/contact">صفحه تماس و گزارش خطا</a></li>
                 </ul>
             </div>
         </div>
         <div class="footer-bottom">© ۱۴۰۵ فارس‌بار ۲۴</div>
     </div>
     <script type="application/ld+json">
-    {{ {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'فارس‌بار ۲۴', 'url': 'https://farsbar24.ir', 'inLanguage': 'fa-IR'}|json_encode(256)|raw }}
+    {{ {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'WebSite', '@id': base_url_absolute ~ '/#website', 'name': site.title, 'url': base_url_absolute ~ '/', 'inLanguage': 'fa-IR', 'description': site.metadata.description},
+        {'@type': 'Organization', '@id': base_url_absolute ~ '/#organization', 'name': site.title, 'url': base_url_absolute ~ '/'}
+    ]}|json_encode(256)|raw }}
     </script>
 </footer>
 {% endif %}
