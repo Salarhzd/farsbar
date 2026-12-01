@@ -1,0 +1,20 @@
+.checklist-wrap { max-width: 860px; padding: var(--sp-12) var(--sp-6); }
+.progress-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: var(--sp-8); box-shadow: var(--shadow-sm); margin-bottom: var(--sp-6); }
+.progress-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-4); }
+.progress-badge { background: var(--accent-soft); color: var(--accent-text); border: 1px solid #fed7aa; padding: .35rem .9rem; border-radius: var(--radius-pill); font-weight: 800; }
+.progress-track { height: 12px; background: var(--border); border-radius: var(--radius-pill); overflow: hidden; margin-bottom: var(--sp-6); }
+.progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--success)); transition: width .25s ease; }
+.progress-actions { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
+
+.check-group { margin-bottom: var(--sp-6); }
+.check-group h2 { font-size: 1.25rem; margin-bottom: var(--sp-4); color: var(--primary); border-right: 4px solid var(--accent); padding-right: var(--sp-3); }
+.check-items li { border-bottom: 1px solid var(--border); }
+.check-items li:last-child { border-bottom: 0; }
+.check-row { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-2); cursor: pointer; }
+.check-row input { width: 20px; height: 20px; accent-color: var(--accent-hover); flex-shrink: 0; cursor: pointer; }
+.check-row span { flex: 1; color: var(--text-body); font-weight: 500; }
+.check-row input:checked + span { color: var(--text-light); text-decoration: line-through; }
+.req-tag, .opt-tag { font-style: normal; font-size: var(--fs-xs); font-weight: 700; padding: .2rem .65rem; border-radius: var(--radius-pill); white-space: nowrap; }
+.req-tag { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.opt-tag { background: #f1f5f9; color: #475569; border: 1px solid var(--border); }
+#missing-list { margin-top: var(--sp-3); padding-right: 1.5rem; list-style: disc; }

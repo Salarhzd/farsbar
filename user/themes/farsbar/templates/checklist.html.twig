@@ -1,0 +1,117 @@
+{% extends 'partials/base.html.twig' %}
+{% block head %}
+    {% do assets.addCss('theme://css/checklist.css') %}
+    {% set ld = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': page.title, 'url': page.url(true, true), 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'All', 'inLanguage': 'fa-IR', 'isAccessibleForFree': true} %}
+    <script type="application/ld+json">{{ ld|json_encode(256)|raw }}</script>
+{% endblock %}
+{% block content %}
+    {% set h = page.header %}
+    <section class="page-hero">
+        <div class="container">
+            <h1>{{ h.hero.title }}</h1>
+            <p>{{ h.hero.text }}</p>
+        </div>
+    </section>
+    <nav class="breadcrumb" aria-label="breadcrumb">
+        <div class="container"><ul><li><a href="/">خانه</a></li><li>{{ page.title }}</li></ul></div>
+    </nav>
+
+    <div class="container checklist-wrap">
+        <div class="progress-card">
+            <div class="progress-head">
+                <div>
+                    <strong>وضعیت آمادگی مدارک</strong>
+                    <p id="status-text" class="text-muted">موارد آماده را تیک بزنید.</p>
+                </div>
+                <span id="progress-count" class="progress-badge">۰ / ۰</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-wrap">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div class="progress-actions">
+                <button type="button" id="reset-btn" class="btn btn-secondary">پاک‌کردن تیک‌ها</button>
+                <a class="btn btn-primary" href="/blog/naghse-madarak-barnameh">راهنمای کامل مدارک</a>
+            </div>
+        </div>
+
+        <div id="missing-alert" class="alert alert-warning" hidden>
+            <strong>موارد الزامی باقی‌مانده:</strong>
+            <ul id="missing-list"></ul>
+        </div>
+        <div id="ready-alert" class="alert alert-success" hidden>
+            <strong>همه‌ی مدارک الزامی تیک خوردند.</strong> پیش از حرکت، تطابق پلاک، وزن و مشخصات بارنامه را هم بررسی کنید.
+        </div>
+
+        {% for g in h.groups %}
+        <section class="card check-group">
+            <h2>{{ g.title }}</h2>
+            <ul class="check-items">
+                {% for item in g.items %}
+                <li>
+                    <label class="check-row">
+                        <input type="checkbox" class="doc-check" data-id="{{ item.id }}" data-required="{{ item.required ? '1' : '0' }}" data-label="{{ item.label }}">
+                        <span>{{ item.label }}</span>
+                        {% if item.required %}<em class="req-tag">الزامی</em>{% else %}<em class="opt-tag">در صورت نیاز</em>{% endif %}
+                    </label>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% endfor %}
+    </div>
+
+    <script>
+    (function(){
+      const KEY = 'farsbar_checklist_v1';
+      const boxes = Array.from(document.querySelectorAll('.doc-check'));
+      const fill = document.getElementById('progress-fill');
+      const wrap = document.getElementById('progress-bar-wrap');
+      const countEl = document.getElementById('progress-count');
+      const statusEl = document.getElementById('status-text');
+      const missBox = document.getElementById('missing-alert');
+      const missList = document.getElementById('missing-list');
+      const readyBox = document.getElementById('ready-alert');
+      const toFa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+        boxes.forEach(b => { if (saved[b.dataset.id]) b.checked = true; });
+      } catch(e) {}
+
+      function update() {
+        const total = boxes.length;
+        const checked = boxes.filter(b => b.checked).length;
+        const pct = total ? Math.round((checked / total) * 100) : 0;
+        fill.style.width = pct + '%';
+        wrap.setAttribute('aria-valuenow', pct);
+        countEl.textContent = toFa(checked) + ' / ' + toFa(total);
+        statusEl.textContent = toFa(pct) + '٪ موارد بررسی شده است.';
+
+        const missingReq = boxes.filter(b => b.dataset.required === '1' && !b.checked);
+        missList.innerHTML = '';
+        if (missingReq.length === 0) {
+          missBox.hidden = true;
+          readyBox.hidden = false;
+        } else {
+          readyBox.hidden = true;
+          missBox.hidden = checked === 0;
+          missingReq.forEach(b => {
+            const li = document.createElement('li');
+            li.textContent = b.dataset.label;
+            missList.appendChild(li);
+          });
+        }
+        const state = {};
+        boxes.forEach(b => { if (b.checked) state[b.dataset.id] = 1; });
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+      }
+
+      boxes.forEach(b => b.addEventListener('change', update));
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        boxes.forEach(b => { b.checked = false; });
+        update();
+      });
+      update();
+    })();
+    </script>
+{% endblock %}

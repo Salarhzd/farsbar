@@ -12,8 +12,8 @@ reference:
     text: 'فارس‌بار ۲۴ در حال حاضر یک سایت اطلاعاتی برای رانندگان و صاحبان بار است. مطالب این سایت جنبه‌ی راهنمایی عمومی دارند.'
     primary_cta_text: 'راهنماها و مقالات'
     primary_cta_url: '/blog'
-    secondary_cta_text: 'راهنمای مدارک بارنامه'
-    secondary_cta_url: '/blog/naghse-madarak-barnameh'
+    secondary_cta_text: 'چک‌لیست تعاملی مدارک'
+    secondary_cta_url: '/checklist'
   about:
     title: 'درباره این سایت'
     paragraphs:
@@ -38,6 +38,9 @@ reference:
       url: '/contact'
       label: 'صفحه تماس'
   tools:
+    - title: 'چک‌لیست تعاملی مدارک بارنامه'
+      desc: 'ابزار رایگان برای بررسی مدارک راننده، ناوگان و بار پیش از حرکت و تشخیص موارد الزامی ناقص.'
+      url: '/checklist'
     - title: 'ماشین‌حساب برآورد کرایه و مصرف سوخت'
       desc: 'در حال ساخت: ابزاری برای برآورد تقریبی مسافت، هزینه‌ی حمل و مصرف سوخت بر اساس نوع ناوگان. نتیجه‌ی آن فقط یک تخمین است.'
       status: 'به‌زودی'
