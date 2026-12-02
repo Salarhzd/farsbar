@@ -6,16 +6,10 @@
         <button class="menu-toggle" aria-label="منو" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
         <nav id="nav" class="nav" aria-label="منوی اصلی">
             <a href="/" class="{{ r == '/home' ? 'active' : '' }}">صفحه اصلی</a>
-            {% if service %}
-            <a href="/#services">خدمات</a>
-            <a href="/#price">نرخ باربری</a>
-            <a href="/blog" class="{{ r starts with '/blog' ? 'active' : '' }}">بلاگ</a>
-            <a href="/#faq">سوالات متداول</a>
-            {% else %}
-            <a href="/blog" class="{{ r starts with '/blog' ? 'active' : '' }}">راهنماها و مقالات</a>
-            <a href="/#about">درباره سایت</a>
-            <a href="/#faq">سوالات متداول</a>
-            {% endif %}
+            <a href="/tools" class="{{ r == '/tools' ? 'active' : '' }}">ابزارها</a>
+            <a href="/load-planner-3d" class="{{ r == '/load-planner-3d' ? 'active' : '' }}">چیدمان سه‌بعدی</a>
+            <a href="/routes" class="{{ r starts with '/routes' ? 'active' : '' }}">مسیرها</a>
+            <a href="/blog" class="{{ r starts with '/blog' ? 'active' : '' }}">{{ service ? 'بلاگ' : 'راهنماها و مقالات' }}</a>
             <a href="/contact" class="{{ r == '/contact' ? 'active' : '' }}">تماس با ما</a>
         </nav>
         {% if service %}
