@@ -13,12 +13,18 @@
 .lp-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px}
 .lp-card h3{margin:0 0 8px;font-size:1.05rem;color:#0f172a}
 .lp-card p{margin:0;color:#475569;font-size:.92rem;line-height:1.75}
+.lp-faq{margin-top:28px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:22px}
+.lp-faq h2{margin:0 0 14px;font-size:1.25rem;color:#0f172a}
+.lp-faq details{border-bottom:1px solid #e2e8f0;padding:12px 0}
+.lp-faq details:last-child{border-bottom:0}
+.lp-faq summary{cursor:pointer;font-weight:600;color:#0f172a;font-size:.98rem}
+.lp-faq p{margin:8px 0 0;color:#475569;font-size:.93rem;line-height:1.8}
 </style>
 
 <div class="lp-wrap">
   <div class="lp-head">
     <div>
-      <h1>برنامه‌ریز سه‌بعدی چیدمان بار در تریلی، کامیون و کانتینر</h1>
+      <h1>برنامه‌ریز سه‌بعدی چیدمان بار در تریلی، کامیون و کانتینر (رایگان ۱۴۰۵)</h1>
       <p>چیدمان هوشمند یوروپالت، پالت صنعتی و کارتن با محاسبه‌ی متر بارگیری (LDM)، نوبت تخلیه و تعادل محورها</p>
     </div>
     <a class="lp-btn" href="https://salarhzd.github.io/yuk-plani/" target="_blank" rel="noopener">باز کردن در پنجره‌ی تمام‌صفحه ↗</a>
@@ -48,5 +54,62 @@
       <p>کپی مستقیم لیست محموله از اکسل یا فایل CSV، پخش مرحله‌به‌مرحله‌ی بارگیری سه‌بعدی و چاپ برگه‌ی رسمی بارگیری برای راننده و انباردار.</p>
     </div>
   </div>
+
+  <section class="lp-faq">
+    <h2>سوالات متداول چیدمان بار سه‌بعدی</h2>
+    <details open>
+      <summary>در تریلی ۱۳.۶ متری چند یوروپالت جا می‌شود؟</summary>
+      <p>در تریلی چادری استاندارد ۱۳.۶ متر با عرض ۲.۴۸ متر، به‌صورت تک‌طبقه معمولاً تا ۳۳ عدد یوروپالت (۱۲۰×۸۰ سانتی‌متر) جا می‌شود. اگر بار قابلیت روی‌هم‌چینی داشته باشد، این ابزار تعداد دقیق را بر اساس ارتفاع محاسبه می‌کند.</p>
+    </details>
+    <details>
+      <summary>متر بارگیری (LDM) چیست و چگونه محاسبه می‌شود؟</summary>
+      <p>متر بارگیری یا Loading Meter به معنای طول اشغال‌شده از کف تریلی (با فرض عرض استاندارد ۲.۴ متر) است و برای محاسبه‌ی کرایه‌ی خرده‌بار و بارهای پالتی کاربرد مستقیم دارد.</p>
+    </details>
+    <details>
+      <summary>آیا این ابزار به جلوگیری از جریمه‌ی باسکول کمک می‌کند؟</summary>
+      <p>بله؛ با نمایش مرکز ثقل و برآورد توزیع وزن بین کینگ‌پین و محورهای عقب، می‌توانید پیش از بارگیری اقلام سنگین را طوری بچینید که فشار بیش از حد روی یک محور نیفتد.</p>
+    </details>
+    <details>
+      <summary>آیا می‌توانم لیست کالاها را از اکسل وارد کنم؟</summary>
+      <p>بله؛ روی دکمه‌ی «ورود از اکسل» کلیک کنید و جدول ابعاد و وزن کالاها را مستقیم از اکسل یا فایل CSV با ستون‌های فارسی یا انگلیسی جای‌گذاری کنید.</p>
+    </details>
+  </section>
 </div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "برنامه‌ریز سه‌بعدی چیدمان بار فارس‌بار ۲۴",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "fa-IR",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "IRR" },
+      "url": "https://farsbar24.ir/load-planner-3d"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "در تریلی ۱۳.۶ متری چند یوروپالت جا می‌شود؟",
+          "acceptedAnswer": { "@type": "Answer", "text": "در تریلی چادری استاندارد ۱۳.۶ متر با عرض ۲.۴۸ متر، به‌صورت تک‌طبقه معمولاً تا ۳۳ عدد یوروپالت ۱۲۰×۸۰ سانتی‌متر جا می‌شود." }
+        },
+        {
+          "@type": "Question",
+          "name": "متر بارگیری (LDM) چیست و چگونه محاسبه می‌شود؟",
+          "acceptedAnswer": { "@type": "Answer", "text": "متر بارگیری (LDM) طول اشغال‌شده از کف تریلی با فرض عرض استاندارد ۲.۴ متر است و برای محاسبه‌ی کرایه‌ی خرده‌بار و بارهای پالتی استفاده می‌شود." }
+        },
+        {
+          "@type": "Question",
+          "name": "آیا این ابزار به جلوگیری از جریمه‌ی باسکول کمک می‌کند؟",
+          "acceptedAnswer": { "@type": "Answer", "text": "بله، با نمایش مرکز ثقل و برآورد توزیع وزن روی کینگ‌پین و محورهای عقب به تعادل بار و پیشگیری از اضافه‌بار محوری کمک می‌کند." }
+        }
+      ]
+    }
+  ]
+}
+</script>
 {% endblock %}
