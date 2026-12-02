@@ -1,0 +1,242 @@
+{% extends 'partials/base.html.twig' %}
+{% block head %}
+    {% do assets.addCss('theme://css/tools.css') %}
+    {% set ld = {'@context': 'https://schema.org', '@type': 'WebApplication', 'name': page.title, 'url': page.url(true, true), 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'All', 'inLanguage': 'fa-IR', 'isAccessibleForFree': true} %}
+    <script type="application/ld+json">{{ ld|json_encode(256)|raw }}</script>
+    <style>
+    .ax-layout{display:grid;grid-template-columns:340px 1fr;gap:18px;margin-top:18px}
+    @media(max-width:900px){.ax-layout{grid-template-columns:1fr}}
+    .ax-scene{border-radius:16px;overflow:hidden;border:1px solid #d6dee7;background:#fff;box-shadow:0 6px 24px rgba(23,32,42,.08);transition:box-shadow .3s}
+    .ax-scene svg{display:block;width:100%;height:auto}
+    .ax-scene.over{box-shadow:0 0 0 3px rgba(224,72,62,.45),0 6px 24px rgba(224,72,62,.2)}
+    .spin{animation:axspin 1.4s linear infinite}
+    @keyframes axspin{to{transform:rotate(360deg)}}
+    .rdash{animation:axdash 1s linear infinite}
+    @keyframes axdash{to{stroke-dashoffset:-48}}
+    .over .spin,.over .rdash{animation-play-state:paused}
+    .beacon.on{animation:axblink .6s ease-in-out infinite alternate}
+    @keyframes axblink{from{opacity:1}to{opacity:.2}}
+    .ax-verdict{margin-top:12px;padding:12px 16px;border-radius:12px;font-weight:700}
+    .ax-verdict.ok{background:#e6f6ee;color:#14724a}
+    .ax-verdict.warn{background:#fff4d6;color:#8a5a00}
+    .ax-verdict.bad{background:#fde8e6;color:#a8231a}
+    .ax-presets{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+    .ax-presets button{border:1px solid #d6dee7;background:#fff;border-radius:99px;padding:5px 12px;font:inherit;font-size:.82rem;cursor:pointer}
+    .ax-presets button:hover{background:#eef4fb}
+    .ax-gauge{max-width:340px;margin:auto}
+    .ax-checks{list-style:none;padding:0;margin:8px 0}
+    .ax-checks li{padding:6px 0;font-size:.92rem;border-bottom:1px dashed #e3e9ef}
+    .ax-li-ok::before{content:"✓ ";color:#1b9e5a;font-weight:700}
+    .ax-li-bad::before{content:"✕ ";color:#e0483e;font-weight:700}
+    .ax-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .ax-range{display:flex;gap:8px;align-items:center}
+    .ax-range input[type=range]{flex:1}
+    .ax-range input[type=number]{width:84px}
+    </style>
+{% endblock %}
+{% block content %}
+    {% set h = page.header %}
+    <section class="page-hero"><div class="container"><h1>{{ h.hero.title }}</h1><p>{{ h.hero.text }}</p></div></section>
+    <nav class="breadcrumb" aria-label="breadcrumb"><div class="container"><ul><li><a href="/">خانه</a></li><li>{{ page.title }}</li></ul></div></nav>
+
+    <div class="container tool-wrap">
+        <div class="ax-layout">
+            <div class="card">
+                <div class="field"><label for="cfg">آرایش خودرو</label><select id="cfg"></select></div>
+                <div class="ax-presets" id="presets"></div>
+                <div class="ax-two">
+                    <div class="field"><label for="tare">وزن خودروی خالی (تن)</label><input id="tare" type="number" step="0.1" min="0" value="15"></div>
+                    <div class="field"><label for="cargo">وزن بار (تن)</label><input id="cargo" type="number" step="0.1" min="0" value="24"></div>
+                </div>
+                <div class="field"><label for="card">وزن مجاز روی کارت خودرو (تن، اختیاری)</label><input id="card" type="number" step="0.1" min="0" placeholder="خالی = فقط جدول"></div>
+                <div class="field"><label for="load">طول بار (متر)</label><div class="ax-range"><input id="load" type="range" min="2" max="22" step="0.05" value="12"><input id="loadN" type="number" step="0.05" min="2" max="22" value="12"></div></div>
+                <div class="ax-two">
+                    <div class="field"><label for="h">ارتفاع کل از زمین (متر)</label><input id="h" type="number" step="0.05" min="1.5" value="3.9"></div>
+                    <div class="field"><label for="w">عرض بدون آینه (متر)</label><input id="w" type="number" step="0.05" min="1" value="2.5"></div>
+                </div>
+                <p class="alert alert-info">اگر عدد کارت را بنویسید، عدد کمترِ جدول و کارت ملاک است (ماده‌ی ۵ ابلاغیه).</p>
+            </div>
+            <div>
+                <div class="ax-scene"><svg id="scene" viewBox="0 0 1000 400" role="img" aria-label="نمای کناری خودرو و بار"></svg></div>
+                <div id="verdict" class="ax-verdict ok"></div>
+                <div class="stat-grid" style="margin-top:12px">
+                    <div class="card stat-box"><span>وزن ناخالص</span><strong id="sGross">0</strong></div>
+                    <div class="card stat-box"><span>سقف ملاک</span><strong id="sLimit">0</strong></div>
+                    <div class="card stat-box"><span>حداکثر وزن بار مجاز</span><strong id="sPay">0</strong></div>
+                    <div class="card stat-box"><span>اضافه‌بار یا ظرفیت باقی</span><strong id="sDiff">0</strong></div>
+                </div>
+                <div class="card" style="margin-top:12px">
+                    <div class="ax-gauge"><svg id="gauge" viewBox="0 0 300 190" role="img" aria-label="متر وزن نسبت به سقف"></svg></div>
+                    <ul class="ax-checks" id="ax-checks"></ul>
+                </div>
+            </div>
+        </div>
+        <p class="alert alert-info"><strong>توجه:</strong> این ابزار فقط وزن کل و ابعاد را می‌سنجد و بار هر گروه محوری را بررسی نمی‌کند. بعضی آرایش‌ها در جدول رسمی چند سقف دارند و اینجا آرایش رایج آمده است. جدول رسمی و ابلاغیه‌ی جاری راهداری مرجع نهایی‌اند و این ابزار جایگزین توزین نیست. برای جزئیات بخوانید: <a href="/blog/bascule-axle-weight-limits">راهنمای وزن مجاز</a> و <a href="/blog/road-dimensions-limits">راهنمای ابعاد مجاز</a>.</p>
+    </div>
+
+    <script>
+    (function(){
+    var CFG=[
+    {n:"کامیون ۲ محور (۶ چرخ) — سقف ۱۹ تن",ax:2,t:0,lim:19,len:10},
+    {n:"کامیون ۳ محور — سقف ۲۴ تن",ax:3,t:0,lim:24,len:12},
+    {n:"کامیون ۳ محور (۱۰ چرخ) — سقف ۲۶ تن",ax:3,t:0,lim:26,len:12},
+    {n:"کامیون ۴ محور — سقف ۳۰ تن",ax:4,t:0,lim:30,len:12},
+    {n:"کامیون ۴ محور — سقف ۳۲ تن",ax:4,t:0,lim:32,len:12},
+    {n:"کامیون ۵ محور — سقف ۳۴ تن",ax:5,t:0,lim:34,len:12},
+    {n:"تریلی ۳ محور — سقف ۲۸ تن",ax:3,t:1,lim:28,len:16.5},
+    {n:"تریلی ۴ محور — سقف ۳۲ تن",ax:4,t:1,lim:32,len:16.5},
+    {n:"تریلی ۴ محور — سقف ۳۶ تن",ax:4,t:1,lim:36,len:16.5},
+    {n:"تریلی ۵ محور — سقف ۴۰ تن",ax:5,t:1,lim:40,len:16.5},
+    {n:"تریلی ۶ محور — سقف ۴۴ تن",ax:6,t:1,lim:44,len:16.5},
+    {n:"کامیون با یدک ۸ محور — سقف ۴۴ تن",ax:8,t:2,lim:44,len:18.35}
+    ];
+    var PRESETS=[
+    {t:"تریلی ۵ محور مجاز",c:9,tare:15,cargo:24,load:12,h:3.9,w:2.5},
+    {t:"اضافه‌بار",c:9,tare:15,cargo:29,load:12,h:3.9,w:2.5},
+    {t:"بار بلند و بیرون‌زده",c:2,tare:11,cargo:12,load:13.5,h:4.8,w:2.7},
+    {t:"کامیون جفت سبک",c:2,tare:11,cargo:9,load:7,h:3.2,w:2.4}
+    ];
+    function $(i){return document.getElementById(i)}
+    function fa(x,d){return Number(x).toLocaleString('fa-IR',{maximumFractionDigits:d==null?2:d})}
+    function polar(cx,cy,r,deg){var a=(deg-180)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]}
+    function arc(cx,cy,r,d0,d1,col,w){var p0=polar(cx,cy,r,d0),p1=polar(cx,cy,r,d1);return '<path d="M'+p0[0].toFixed(1)+' '+p0[1].toFixed(1)+' A'+r+' '+r+' 0 0 1 '+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linecap="butt"/>'}
+    var GMAX=1.4;
+    function buildGauge(){
+    var d=function(r){return 180*r/GMAX};
+    var s='<defs><linearGradient id="gbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef3f8"/></linearGradient></defs>';
+    s+='<path d="M30 150 A120 120 0 0 1 270 150 L240 150 A90 90 0 0 0 60 150 Z" fill="url(#gbg)" stroke="#d6dee7"/>';
+    s+=arc(150,150,105,0,d(0.9),'#22a76a',16)+arc(150,150,105,d(0.9),d(1),'#f0b429',16)+arc(150,150,105,d(1),180,'#e0483e',16);
+    for(var i=0;i<=14;i++){var r=i/10,p0=polar(150,150,86,d(r)),p1=polar(150,150,(i%5==0?76:80),d(r));s+='<line x1="'+p0[0].toFixed(1)+'" y1="'+p0[1].toFixed(1)+'" x2="'+p1[0].toFixed(1)+'" y2="'+p1[1].toFixed(1)+'" stroke="#8796a5" stroke-width="'+(i%5==0?2:1)+'"/>'}
+    var pl=polar(150,150,62,d(1));s+='<text x="'+pl[0].toFixed(1)+'" y="'+(pl[1]+4).toFixed(1)+'" text-anchor="middle" font-size="11" fill="#e0483e" font-weight="700">سقف</text>';
+    s+='<g id="needle" style="transform-origin:150px 150px;transform:rotate(-90deg);transition:transform .7s cubic-bezier(.3,1.3,.5,1)"><polygon points="146,150 150,52 154,150" fill="#17202a"/></g>';
+    s+='<circle cx="150" cy="150" r="9" fill="#17202a"/><circle cx="150" cy="150" r="3.5" fill="#fff"/>';
+    s+='<text id="gT" x="150" y="182" text-anchor="middle" font-size="17" font-weight="700" fill="#17202a"></text>';
+    $('gauge').innerHTML=s;
+    }
+    function wheel(x,y,r,k){
+    var s='<g><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#1b232c"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.86)+'" fill="#2b3641"/>';
+    s+='<g class="spin" style="transform-origin:'+x+'px '+y+'px"><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.56)+'" fill="#c7d2dd" stroke="#8796a5" stroke-width="1.5"/>';
+    for(var i=0;i<5;i++){var a=i*72*Math.PI/180;s+='<circle cx="'+(x+Math.cos(a)*r*0.34).toFixed(1)+'" cy="'+(y+Math.sin(a)*r*0.34).toFixed(1)+'" r="'+(r*0.07).toFixed(1)+'" fill="#5d6b79"/>'}
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+(r*0.14)+'" fill="#5d6b79"/></g></g>';
+    return s}
+    function draw(s){
+    var g=s.cfg,L=g.len,n=g.ax;
+    var dk=g.t==1?1.3:1.25;
+    var decks=[],axles=[],cabLen=2.3,rear=g.t==1?5:3,tractorEnd=0,gapA=0,gapB=0;
+    if(g.t==0){decks.push([cabLen+0.2,L]);axles.push(1.2);var r=n-1;for(var k=0;k<r;k++)axles.push(L-1.1-(r-1-k)*1.35)}
+    else if(g.t==1){var ta=n>=6?3:2;tractorEnd=ta==3?6.4:5.4;var tf=cabLen+0.7;decks.push([tf,L]);axles.push(1.2,tractorEnd-1.3);if(ta==3)axles.push(tractorEnd-2.65);var rs=n-ta;for(var k2=0;k2<rs;k2++)axles.push(L-1.1-(rs-1-k2)*1.35)}
+    else{var te=9.6;gapA=te;gapB=10.5;decks.push([cabLen+0.2,te],[gapB,L]);axles.push(1.2,te-1.1-2.7,te-1.1-1.35,te-1.1);for(var k3=0;k3<4;k3++)axles.push(L-1.1-(3-k3)*1.35)}
+    var left=s.load,segs=[],cEnd=0;
+    decks.forEach(function(d,i){if(left<=0)return;var len=d[1]-d[0],use=Math.min(left,len);segs.push([d[0],d[0]+use]);left-=use;cEnd=d[0]+use;});
+    var extra=Math.max(left,0);
+    if(extra>0){var last=segs[segs.length-1];last[1]+=extra;cEnd=last[1]}
+    var lastAx=axles[axles.length-1];
+    s.rearOver=Math.max(cEnd-lastAx,0);
+    s.totalLen=Math.max(L,cEnd);
+    s.rearMax=rear;
+    var VW=1000,VH=400,G=292,X0=62;
+    var sc=Math.min(50,(VW-X0-110)/(s.totalLen+0.4));
+    var X=function(m){return X0+m*sc},Y=function(h){return G-h*sc};
+    var bad=s.overW||s.overDim;
+    var o='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff0ff"/><stop offset="1" stop-color="#f7fbff"/></linearGradient>';
+    o+='<linearGradient id="cabg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f78e0"/><stop offset="1" stop-color="#17489b"/></linearGradient>';
+    o+='<linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56626e"/><stop offset="1" stop-color="#39434d"/></linearGradient>';
+    o+='<linearGradient id="crg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c36a"/><stop offset="1" stop-color="#e39a33"/></linearGradient>';
+    var cw=1.2*sc,chh=0.9*sc;
+    o+='<pattern id="crate" width="'+cw.toFixed(1)+'" height="'+chh.toFixed(1)+'" patternUnits="userSpaceOnUse"><rect width="'+cw.toFixed(1)+'" height="'+chh.toFixed(1)+'" fill="url(#crg)"/><rect x="1.5" y="1.5" width="'+(cw-3).toFixed(1)+'" height="'+(chh-3).toFixed(1)+'" fill="none" stroke="#9a5f12" stroke-width="1.6"/><line x1="1.5" y1="1.5" x2="'+(cw-1.5).toFixed(1)+'" y2="'+(chh-1.5).toFixed(1)+'" stroke="#b9791f" stroke-width="1.2"/></pattern>';
+    o+='<marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>';
+    o+='<rect width="1000" height="400" fill="url(#sky)"/>';
+    o+='<circle cx="900" cy="70" r="30" fill="#ffe08a" opacity=".85"/>';
+    o+='<path d="M0 250 Q120 200 240 240 T480 235 T720 230 T1000 245 L1000 300 L0 300Z" fill="#cfe3d6"/>';
+    o+='<path d="M0 275 Q160 240 320 268 T640 262 T1000 272 L1000 300 L0 300Z" fill="#b7d4c0"/>';
+    o+='<rect x="0" y="'+G+'" width="1000" height="'+(VH-G)+'" fill="url(#road)"/>';
+    o+='<line x1="0" y1="'+G+'" x2="1000" y2="'+G+'" stroke="#2c353d" stroke-width="3"/>';
+    o+='<line class="rdash" x1="0" y1="'+(G+62)+'" x2="1000" y2="'+(G+62)+'" stroke="#f3f6f9" stroke-width="3" stroke-dasharray="26 22" opacity=".7"/>';
+    o+='<ellipse cx="'+X(L/2)+'" cy="'+(G+3)+'" rx="'+(L*sc/2)+'" ry="5" fill="#000" opacity=".18"/>';
+    function chassis(a,b){return '<rect x="'+X(a)+'" y="'+Y(dk-0.05)+'" width="'+((b-a)*sc)+'" height="'+(0.3*sc)+'" fill="#3a4753"/><rect x="'+X(a)+'" y="'+Y(dk-0.05)+'" width="'+((b-a)*sc)+'" height="3" fill="#56667a"/>'}
+    function cab(){
+    var p=[[0,0.95],[0,1.9],[0.5,2.95],[2.05,2.95],[2.3,2.7],[2.3,0.95]];
+    var d='M'+p.map(function(q){return X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)}).join(' L')+' Z';
+    var c='<path d="'+d+'" fill="url(#cabg)" stroke="#102f66" stroke-width="2"/>';
+    c+='<path d="M'+X(0.12).toFixed(1)+' '+Y(1.95).toFixed(1)+' L'+X(0.55)+' '+Y(2.82)+' L'+X(1.45)+' '+Y(2.82)+' L'+X(1.45)+' '+Y(1.95)+' Z" fill="#cfe6ff" stroke="#102f66" stroke-width="1.5"/>';
+    c+='<path d="M'+X(0.12).toFixed(1)+' '+Y(1.95).toFixed(1)+' L'+X(0.55)+' '+Y(2.82)+' L'+X(0.8)+' '+Y(2.82)+' L'+X(0.37)+' '+Y(1.95)+'Z" fill="#fff" opacity=".35"/>';
+    c+='<rect x="'+X(1.6)+'" y="'+Y(2.75)+'" width="'+(0.55*sc)+'" height="'+(1.6*sc)+'" rx="4" fill="none" stroke="#102f66" stroke-width="1.5" opacity=".7"/>';
+    c+='<rect x="'+X(-0.12)+'" y="'+Y(1.1)+'" width="'+(0.25*sc)+'" height="'+(0.3*sc)+'" rx="3" fill="#aab6c2" stroke="#5d6b79"/>';
+    c+='<rect x="'+X(0.02)+'" y="'+Y(1.5)+'" width="'+(0.16*sc)+'" height="'+(0.2*sc)+'" rx="2" fill="#fff6bf" stroke="#c9a400"/>';
+    c+='<rect x="'+X(0.25)+'" y="'+Y(1.45)+'" width="'+(0.55*sc)+'" height="'+(0.4*sc)+'" fill="#0e2a5b" opacity=".7"/>';
+    c+='<rect x="'+X(2.12)+'" y="'+Y(3.9)+'" width="'+(0.1*sc)+'" height="'+(1.0*sc)+'" fill="#9aa7b4"/>';
+    c+='<rect x="'+X(1.55)+'" y="'+Y(2.4)+'" width="'+(0.12*sc)+'" height="'+(0.4*sc)+'" fill="#17489b" opacity=".6"/>';
+    c+='<circle class="beacon'+(bad?' on':'')+'" cx="'+X(1.1)+'" cy="'+(Y(2.95)-5)+'" r="'+(0.12*sc)+'" fill="'+(bad?'#ff3b30':'#8aa0b5')+'"/>';
+    return c}
+    var o2='';
+    o2+=chassis(cabLen,g.t==1?tractorEnd:(g.t==2?gapA:L));
+    if(g.t==1){o2+=chassis(decks[0][0]-0.1,L);o2+='<rect x="'+X(tractorEnd-2.1)+'" y="'+Y(dk+0.1)+'" width="'+(0.6*sc)+'" height="'+(0.15*sc)+'" fill="#222c36"/>'}
+    if(g.t==2){o2+=chassis(gapB,L);o2+='<line x1="'+X(gapA)+'" y1="'+Y(dk-0.15)+'" x2="'+X(gapB)+'" y2="'+Y(dk-0.15)+'" stroke="#222c36" stroke-width="5"/>'}
+    decks.forEach(function(d){o2+='<rect x="'+X(d[0])+'" y="'+Y(dk)+'" width="'+((d[1]-d[0])*sc)+'" height="'+(0.18*sc)+'" fill="#6b7a8a" stroke="#3a4753"/>'});
+    o2+=cab();
+    var top=Math.max(s.h,dk+0.25);
+    segs.forEach(function(sg,i){
+    var x=X(sg[0]),w=(sg[1]-sg[0])*sc,y=Y(top),hh=(top-dk)*sc;
+    o2+='<g><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" fill="url(#crate)" stroke="#8a5412" stroke-width="2.5" rx="2"/>';
+    var sx=[0.18,0.82];sx.forEach(function(f){o2+='<rect x="'+(x+w*f-3)+'" y="'+y+'" width="6" height="'+hh+'" fill="#243447" opacity=".55"/>'});
+    if(bad)o2+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" fill="#e0483e" opacity=".22" rx="2"/>';
+    if(i==0&&w>70){o2+='<g><rect x="'+(x+w/2-46)+'" y="'+(y+hh/2-16)+'" width="92" height="32" rx="16" fill="#17202a" opacity=".85"/><text x="'+(x+w/2)+'" y="'+(y+hh/2+6)+'" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">'+fa(s.cargo)+' تن بار</text></g>'}
+    o2+='</g>'});
+    axles.forEach(function(a,i){var wr=0.52*sc;o2+='<path d="M'+(X(a)-wr*1.25)+' '+(G-wr)+' A'+(wr*1.25)+' '+(wr*1.25)+' 0 0 1 '+(X(a)+wr*1.25)+' '+(G-wr)+'" fill="none" stroke="#2a3641" stroke-width="'+(0.12*sc)+'"/>'});
+    axles.forEach(function(a){o2+=wheel(X(a),G-0.5*sc+1,0.5*sc,0)});
+    o+=o2;
+    var lim=4.5;
+    o+='<line x1="'+X0+'" y1="'+Y(lim)+'" x2="'+(VW-30)+'" y2="'+Y(lim)+'" stroke="#e0483e" stroke-width="2" stroke-dasharray="9 7"/>';
+    o+='<text x="'+(VW-34)+'" y="'+(Y(lim)-6)+'" text-anchor="end" font-size="13" font-weight="700" fill="#e0483e">حد ارتفاع ۴٫۵ متر</text>';
+    var hx=VW-58;
+    o+='<line x1="'+hx+'" y1="'+(G-2)+'" x2="'+hx+'" y2="'+(Y(top)+2)+'" stroke="'+(s.h>4.5?'#e0483e':'#1f5fbf')+'" stroke-width="2.5" marker-start="url(#ar)" marker-end="url(#ar)"/>';
+    o+='<text x="'+(hx-8)+'" y="'+((G+Y(top))/2)+'" text-anchor="end" font-size="14" font-weight="700" fill="'+(s.h>4.5?'#e0483e':'#1f5fbf')+'">'+fa(s.h)+' م</text>';
+    var ly=G+34;
+    o+='<line x1="'+X(0)+'" y1="'+ly+'" x2="'+X(s.totalLen)+'" y2="'+ly+'" stroke="'+(s.totalLen>L+0.001?'#ffb4ad':'#d9e6f5')+'" stroke-width="2.5" marker-start="url(#ar)" marker-end="url(#ar)"/>';
+    o+='<text x="'+((X(0)+X(s.totalLen))/2)+'" y="'+(ly+22)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">طول کل با بار: '+fa(s.totalLen)+' م (حد '+fa(L)+')</text>';
+    if(s.rearOver>0.01){var ry=G+10,x1=X(lastAx),x2=X(cEnd);o+='<line x1="'+x1+'" y1="'+ry+'" x2="'+x2+'" y2="'+ry+'" stroke="'+(s.rearOver>rear?'#ff7a70':'#9be8c0')+'" stroke-width="3" marker-end="url(#ar)"/><text x="'+(x2+8)+'" y="'+(ry+5)+'" font-size="12" font-weight="700" fill="#fff">'+fa(s.rearOver)+' م</text>'}
+    $('scene').innerHTML=o;
+    $('scene').parentNode.className='ax-scene'+(bad?' over':'');
+    }
+    function upd(){
+    var g=CFG[+$('cfg').value];
+    var tare=+$('tare').value||0,cargo=+$('cargo').value||0,card=parseFloat($('card').value);
+    var lim=g.lim,src='جدول';if(card>0&&card<lim){lim=card;src='کارت'}
+    var gross=tare+cargo,diff=gross-lim;
+    var s={cfg:g,tare:tare,cargo:cargo,gross:gross,limit:lim,overW:diff>0.0001,load:+$('load').value,h:+$('h').value||0,w:+$('w').value||0};
+    $('loadN').value=s.load;
+    draw(s);
+    var chk=[],bads=0;
+    function add(ok,t){chk.push('<li class="'+(ok?'ax-li-ok':'ax-li-bad')+'">'+t+'</li>');if(!ok)bads++}
+    add(s.h<=4.5,'ارتفاع '+fa(s.h)+' متر — حد ۴٫۵ متر (به‌جز محورهای هراز و چالوس)');
+    add(s.w<=2.6,'عرض '+fa(s.w)+' متر — حد ۲٫۶ متر بدون آینه و چراغ جانبی');
+    add(s.rearOver<=s.rearMax,'بیرون‌زدگی عقب از مرکز آخرین محور '+fa(s.rearOver)+' متر — حد '+fa(s.rearMax)+' متر');
+    add(s.totalLen<=g.len+0.001,'طول کل با بار '+fa(s.totalLen)+' متر — حد '+fa(g.len)+' متر');
+    s.overDim=bads>0;
+    $('ax-checks').innerHTML=chk.join('');
+    draw(s);
+    var ratio=gross/lim;
+    $('needle').style.transform='rotate('+(-90+180*Math.min(ratio,GMAX)/GMAX)+'deg)';
+    $('gT').textContent=fa(gross)+' از '+fa(lim)+' تن';
+    $('sGross').textContent=fa(gross)+' تن';
+    $('sLimit').textContent=fa(lim)+' تن ('+src+')';
+    $('sPay').textContent=fa(Math.max(lim-tare,0))+' تن';
+    var sd=$('sDiff');sd.textContent=(diff>0?'اضافه‌بار ':'ظرفیت باقی‌مانده ')+fa(Math.abs(diff))+' تن';
+    sd.style.color=diff>0?'#e0483e':'#1b9e5a';
+    var v,cls;
+    if(diff>0.0001){cls='bad';v='اضافه‌بار: '+fa(diff)+' تن بیش از سقف. دست‌کم همین مقدار بار را کم کنید.'}
+    else if(s.overDim){cls='warn';v='وزن مجاز است، اما یک یا چند حد ابعادی رعایت نشده.'}
+    else if(diff>-1){cls='warn';v='نزدیک سقف: کمتر از ۱ تن ظرفیت مانده. توزیع بار روی محورها را حتماً بسنجید.'}
+    else{cls='ok';v='وزن و ابعاد در حد مجاز است. توزیع بار روی محورها را هم کنترل کنید.'}
+    var vb=$('verdict');vb.className='ax-verdict '+cls;vb.textContent=v;
+    }
+    CFG.forEach(function(c,i){var o=document.createElement('option');o.value=i;o.textContent=c.n;$('cfg').appendChild(o)});
+    $('cfg').value=9;
+    PRESETS.forEach(function(p){var b=document.createElement('button');b.type='button';b.textContent=p.t;b.addEventListener('click',function(){$('cfg').value=p.c;$('tare').value=p.tare;$('cargo').value=p.cargo;$('load').value=p.load;$('h').value=p.h;$('w').value=p.w;$('card').value='';upd()});$('presets').appendChild(b)});
+    buildGauge();
+    ['cfg','tare','cargo','card','load','h','w'].forEach(function(i){$(i).addEventListener('input',upd);$(i).addEventListener('change',upd)});
+    $('loadN').addEventListener('input',function(){$('load').value=this.value;upd()});
+    upd();
+    })();
+    </script>
+{% endblock %}
